@@ -41,3 +41,4 @@ create table public.vagas_execucoes (id uuid primary key default gen_random_uuid
 
 -- Contato para envio de currículo
 alter table public.vagas add column contato_email text, add column contato_telefone text;
+alter table public.perfis add column if not exists foto text check (foto is null or length(foto) <= 400000);
