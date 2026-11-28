@@ -714,6 +714,9 @@ html:has(#authView:not(.hidden)),body:has(#authView:not(.hidden)){background:#07
 .lg-tact .lg-btn{flex:1;margin:0}
 .lg-tghost{flex:1;height:52px;border-radius:14px;border:1px solid #2c2c36;background:transparent;color:#d6d6e0;font:inherit;font-weight:500;cursor:pointer}
 @media (max-width:700px){.lg-tov{align-items:flex-end;padding:0}.lg-tbox{border-radius:20px 20px 0 0;max-height:88dvh}}
+.lg-in input:-webkit-autofill,.lg-in input:-webkit-autofill:hover,.lg-in input:-webkit-autofill:focus,.lg-in input:autofill{-webkit-box-shadow:0 0 0 1000px #0d0d14 inset !important;box-shadow:0 0 0 1000px #0d0d14 inset !important;-webkit-text-fill-color:#f2f2f6 !important;caret-color:#f2f2f6;transition:background-color 9999s ease-out 0s}
+.lg-in input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #0e0e16 inset,0 0 0 4px rgba(124,108,255,.18) !important}
+.lg-in input:-webkit-autofill + .lb{top:9px;font-size:11.5px;color:#a69bff}
 </style>
 </head>
 <body>
@@ -2654,6 +2657,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'2.1', data:'28/11/2026', titulo:'Login sem campo branco', itens:[
+    'O campo de e-mail continua escuro quando o navegador preenche sozinho.',
+  ]},
   { versao:'2.0', data:'28/11/2026', titulo:'Termos de serviço', itens:[
     'Ao criar conta, agora é preciso ler e aceitar os termos de serviço.',
     'A data do aceite fica registrada na conta.',
