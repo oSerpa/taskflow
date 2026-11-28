@@ -42,3 +42,4 @@ create table public.vagas_execucoes (id uuid primary key default gen_random_uuid
 -- Contato para envio de currículo
 alter table public.vagas add column contato_email text, add column contato_telefone text;
 alter table public.perfis add column if not exists foto text check (foto is null or length(foto) <= 400000);
+-- 28/11: acesso ao Google Agenda aprovado pelo administrador (tabelas admins e agenda_acessos, funções eh_admin, pedir_acesso_agenda, decidir_acesso_agenda, gatilho pedido_agenda em perfis). Ver migration agenda_acessos no Supabase.

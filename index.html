@@ -726,6 +726,16 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .perfil-acoes{display:flex;flex-wrap:wrap;gap:8px}
 .perfil-nome{margin-top:12px}.perfil-nome .input{flex:1;min-width:0}
 .me{cursor:pointer}
+.tem-aviso{position:relative}
+.tem-aviso::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--bg)}
+.ped-lista{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ped-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r,10px)}
+.ped-info{display:flex;flex-direction:column;min-width:0;flex:1 1 170px}
+.ped-info span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.ped-st{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--line)}
+.ped-st.pendente{background:rgba(234,179,8,.18);color:#ca8a04}.ped-st.aprovado{background:rgba(34,197,94,.16);color:#16a34a}.ped-st.recusado{background:rgba(239,68,68,.14);color:#dc2626}
+.ped-bt{display:flex;gap:6px}
+.ped-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;margin-left:6px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -1189,6 +1199,7 @@ async function iniciar(user){
     }
     await carregarTarefas();
     await carregarQuadros();
+    await carregarAcessoAgenda();
     $('#authView').classList.add('hidden'); $('#appView').classList.remove('hidden');
     assinar();
     renderTudo();
@@ -1789,6 +1800,9 @@ function abrirConfig(){
         </div>
         <div class="meta">${esc(S.eu?.email || '')}</div>
       </div>
+      ${AG.admin ? `<hr class="cfg-hr"><div class="cfg-sec"><h4>Acesso ao Google Agenda${AG.pendentes.length ? ` <span class="ped-n">${AG.pendentes.length}</span>` : ''}</h4>
+        <div class="meta">Quem cria conta pede acesso automaticamente. Aprovado aqui, a pessoa consegue conectar. Lembre de incluir o e-mail dela como testador no Google Cloud.</div>
+        <div class="ped-lista" id="cPedidos">${htmlPedidosAgenda()}</div></div>` : ''}
       <hr class="cfg-hr">
       <div class="cfg-sec"><h4>Tema</h4>
         <div class="presets">${Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="preset ${PREF.tema===k?'on':''}" data-tema="${k}">${amostra(t)}${t.nome}</button>`).join('')}</div>
@@ -1839,6 +1853,11 @@ function abrirConfig(){
   $('#cCor').addEventListener('input', e => { mudarPref({ acento: e.target.value }); marcar(); });
   $('#cPadrao').onclick = () => { mudarPref({ ...PREF_PADRAO }); marcar(); };
   const mostrarFoto = () => { $('#pFoto').innerHTML = S.eu.foto ? `<img src="${esc(S.eu.foto)}" alt="Foto de perfil">` : `<span style="background:${corDe(S.eu.id)}">${esc(iniciais(S.eu.nome))}</span>`; $('#pRemover').classList.toggle('hidden', !S.eu.foto); };
+  $('#cPedidos')?.addEventListener('click', async e => {
+    const b = e.target.closest('[data-dec]'); if (!b) return;
+    const id = b.closest('[data-ped]').dataset.ped;
+    if (await decidirAcessoAgenda(id, b.dataset.dec === '1')) { $('#cPedidos').innerHTML = htmlPedidosAgenda(); const n = document.querySelector('.ped-n'); if (n) { n.textContent = AG.pendentes.length; n.classList.toggle('hidden', !AG.pendentes.length); } }
+  });
   $('#pNome').value = S.eu.nome || '';
   mostrarFoto();
   $('#pArquivo').onchange = async e => {
@@ -2561,7 +2580,55 @@ function gCliente(){
   });
   return G.client;
 }
-function gConectar(){ const c = gCliente(); if (c) c.requestAccessToken({ prompt: gLembrado() ? '' : 'consent', hint: S.eu?.email }); }
+// ===== Acesso ao Google Agenda (aprovado pelo administrador) =====
+const AG = { admin:false, status:null, pendentes:[] };
+async function carregarAcessoAgenda(){
+  try {
+    const a = await sb.from('admins').select('usuario_id').eq('usuario_id', S.eu.id).maybeSingle();
+    AG.admin = !!a.data;
+    if (AG.admin) {
+      const { data } = await sb.from('agenda_acessos').select('*').order('pedido_em', { ascending:false });
+      AG.pedidos = data || [];
+      AG.pendentes = AG.pedidos.filter(x => x.status === 'pendente');
+      if (AG.pendentes.length) setTimeout(() => toast(AG.pendentes.length === 1 ? '1 pedido de acesso ao Google Agenda esperando você em Configurações' : AG.pendentes.length + ' pedidos de acesso ao Google Agenda esperando você em Configurações'), 1500);
+    } else {
+      const { data } = await sb.from('agenda_acessos').select('status').eq('usuario_id', S.eu.id).maybeSingle();
+      AG.status = data?.status || null;
+    }
+  } catch(e){ AG.admin = false; AG.status = null; }
+  marcarPendentes();
+}
+function agLiberada(){ return AG.admin || AG.status === 'aprovado'; }
+function marcarPendentes(){
+  const n = AG.admin ? AG.pendentes.length : 0;
+  ['#configBtn', '[data-ir2="config"]', '#bnav [data-bn="mais"]'].forEach(sel => { const el = document.querySelector(sel); if (el) { el.classList.toggle('tem-aviso', n > 0); } });
+}
+async function pedirAcessoAgenda(){
+  const { data, error } = await sb.rpc('pedir_acesso_agenda');
+  if (error) { toast('Não foi possível enviar o pedido'); return; }
+  AG.status = data; renderAgenda();
+  toast(data === 'aprovado' ? 'Acesso liberado' : 'Pedido enviado ao administrador');
+}
+async function decidirAcessoAgenda(id, aprovar){
+  const { error } = await sb.rpc('decidir_acesso_agenda', { alvo: id, aprovar });
+  if (error) { toast('Não foi possível salvar'); return false; }
+  const p = (AG.pedidos || []).find(x => x.usuario_id === id); if (p) p.status = aprovar ? 'aprovado' : 'recusado';
+  AG.pendentes = (AG.pedidos || []).filter(x => x.status === 'pendente');
+  marcarPendentes(); toast(aprovar ? 'Acesso aprovado' : 'Acesso recusado');
+  return true;
+}
+function htmlPedidosAgenda(){
+  const ps = AG.pedidos || [];
+  if (!ps.length) return '<div class="meta">Nenhum pedido ainda. Quando alguém criar conta, o pedido aparece aqui.</div>';
+  const rot = { pendente:'Aguardando', aprovado:'Aprovado', recusado:'Recusado' };
+  return ps.map(p => `<div class="ped-row" data-ped="${p.usuario_id}">
+    <div class="ped-info"><b>${esc(p.nome || 'Sem nome')}</b><span>${esc(p.email || '')}</span></div>
+    <span class="ped-st ${p.status}">${rot[p.status]}</span>
+    <div class="ped-bt">${p.status !== 'aprovado' ? '<button type="button" class="btn primary" data-dec="1">Aprovar</button>' : ''}${p.status !== 'recusado' ? `<button type="button" class="btn ghost" data-dec="0">${p.status === 'aprovado' ? 'Revogar' : 'Recusar'}</button>` : ''}</div>
+  </div>`).join('');
+}
+
+function gConectar(){ if (!agLiberada()) { if (AG.status !== 'pendente') pedirAcessoAgenda(); return; } const c = gCliente(); if (c) c.requestAccessToken({ prompt: gLembrado() ? '' : 'consent', hint: S.eu?.email }); }
 function gDesconectar(){
   if (G.token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(G.token, () => {});
   G.token = null; G.eventos = []; gLembrar(false); renderAgenda();
@@ -2589,11 +2656,14 @@ function abrirAgenda(){ if (gConectado()) carregarEventos(); else renderAgenda()
 function renderAgenda(){
   if (S.aba !== 'agenda') return;
   const con = gConectado();
-  $('#gConnect').textContent = con ? 'Desconectar' : gLembrado() ? 'Reconectar Google Agenda' : 'Conectar Google Agenda';
+  const lib = agLiberada();
+  $('#gConnect').textContent = !lib ? (AG.status === 'pendente' ? 'Aguardando aprovação' : AG.status === 'recusado' ? 'Pedir acesso de novo' : 'Pedir acesso ao Google Agenda') : con ? 'Desconectar' : gLembrado() ? 'Reconectar Google Agenda' : 'Conectar Google Agenda';
+  $('#gConnect').disabled = !lib && AG.status === 'pendente';
   $('#gConnect').classList.toggle('primary', !con);
   $('#gNovo').classList.toggle('hidden', !con);
   $('#gStatus').innerHTML = con
     ? `<span class="dot" style="background:var(--done)"></span>Google Agenda conectado${G.carregando ? ' · atualizando' : ''}`
+    : !lib ? `<span class="dot" style="background:var(--todo)"></span>${AG.status === 'pendente' ? 'Seu pedido para conectar o Google Agenda está com o administrador.' : AG.status === 'recusado' ? 'O administrador não liberou o Google Agenda para esta conta.' : 'Para conectar o Google Agenda, peça acesso ao administrador.'} Os prazos das suas tarefas aparecem mesmo assim.`
     : `<span class="dot" style="background:var(--todo)"></span>${G.erro ? esc(G.erro) : 'Google Agenda desconectado. Os prazos das suas tarefas aparecem mesmo assim.'}`;
 
   const fimSem = new Date(G.inicio); fimSem.setDate(fimSem.getDate() + 6);
@@ -2725,6 +2795,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'2.4', data:'28/11/2026', titulo:'Google Agenda para outras pessoas', itens:[
+    'Quem cria conta agora pede acesso ao Google Agenda, e o administrador aprova em Configurações.',
+    'Depois de aprovada, a pessoa conecta a própria agenda na aba Agenda.',
+  ]},
   { versao:'2.3', data:'28/11/2026', titulo:'Seu perfil', itens:[
     'Em Configurações agora dá para trocar seu nome e colocar uma foto de perfil.',
     'Tocar no seu nome no topo também abre essa tela.',
