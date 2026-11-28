@@ -736,6 +736,22 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .ped-st.pendente{background:rgba(234,179,8,.18);color:#ca8a04}.ped-st.aprovado{background:rgba(34,197,94,.16);color:#16a34a}.ped-st.recusado{background:rgba(239,68,68,.14);color:#dc2626}
 .ped-bt{display:flex;gap:6px}
 .ped-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;margin-left:6px;vertical-align:1px}
+.cfg-perfil-topo{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r,12px);cursor:pointer;margin-bottom:14px}
+#cAvTopo{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;display:block}#cAvTopo img{width:100%;height:100%;object-fit:cover;display:block}#cAvTopo i{width:100%;height:100%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:600;font-size:16px}
+.cfg-perfil-topo div{flex:1;min-width:0;display:flex;flex-direction:column}
+.cfg-perfil-topo small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.cfg-lista{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r,12px);overflow:hidden}
+.cfg-item{display:flex;align-items:center;gap:12px;padding:13px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.cfg-item:last-child{border-bottom:0}
+.cfg-item:hover{background:var(--accent-soft)}
+.cfg-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.cfg-ic svg{width:18px;height:18px}
+.cfg-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.cfg-tx small{color:var(--muted);font-size:12.5px}
+.cfg-seta{width:16px;height:16px;color:var(--muted);flex:none}
+.cfg-voltar{padding:0 8px;margin-right:4px}
+.cfg-termos summary{cursor:pointer;font-weight:500}
+.lg-ttxt-cfg{font-size:13.5px;line-height:1.55;color:var(--muted);margin-top:10px}.lg-ttxt-cfg p{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -1783,9 +1799,20 @@ function abrirConfig(){
     const ac = t.v?.accent || (t.mode === 'dark' ? '#f97316' : '#c2410c');
     return `<span class="sw"><i style="background:${bg}"></i><i style="background:${sf}"><b style="background:${ac}"></b></i></span>`;
   };
-  $('#modalRoot').innerHTML = `<div class="overlay" id="ov"><div class="modal" style="max-width:560px">
-    <div class="modal-h"><h3>Configurações</h3><span class="sp" style="flex:1"></span><button class="btn ghost" onclick="mostrarNovidades(true)">Novidades</button><button class="btn ghost" id="cFechar">Fechar</button></div>
+  $('#modalRoot').innerHTML = `<div class="overlay" id="ov"><div class="modal cfg-modal" style="max-width:560px">
+    <div class="modal-h"><button class="btn ghost cfg-voltar hidden" id="cVoltar" aria-label="Voltar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h3 id="cTitulo">Configurações</h3><span class="sp" style="flex:1"></span><button class="btn ghost" id="cFechar">Fechar</button></div>
     <div class="modal-b">
+      <div class="cfg-pg" data-pagina="menu">
+        <div class="cfg-perfil-topo" data-pg="conta"><span id="cAvTopo"></span><div><b>${esc(S.eu?.nome || '')}</b><small>${esc(S.eu?.email || '')}</small></div><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>
+        <div class="cfg-lista">
+          <button type="button" class="cfg-item" data-pg="conta"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="cfg-tx"><b>Conta</b><small>Nome, foto de perfil e sair</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="cfg-item" data-pg="pers"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg></span><span class="cfg-tx"><b>Personalização</b><small>Tema, cores, texto e menu</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="cfg-item" data-pg="priv"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="cfg-tx"><b>Privacidade e dados</b><small>Backup e termos de serviço</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+          ${AG.admin ? `<button type="button" class="cfg-item" data-pg="adm"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span><span class="cfg-tx"><b>Administração${AG.pendentes.length ? ' <span class="ped-n">' + AG.pendentes.length + '</span>' : ''}</b><small>Pedidos de acesso ao Google Agenda</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>` : ''}
+          <button type="button" class="cfg-item" data-pg="sobre"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="cfg-tx"><b>Sobre</b><small>Novidades e versão do app</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="cfg-pg hidden" data-pagina="conta" data-titulo="Conta">
       <div class="cfg-sec"><h4>Perfil</h4>
         <div class="perfil-box">
           <div class="perfil-foto" id="pFoto"></div>
@@ -1800,10 +1827,10 @@ function abrirConfig(){
         </div>
         <div class="meta">${esc(S.eu?.email || '')}</div>
       </div>
-      ${AG.admin ? `<hr class="cfg-hr"><div class="cfg-sec"><h4>Acesso ao Google Agenda${AG.pendentes.length ? ` <span class="ped-n">${AG.pendentes.length}</span>` : ''}</h4>
-        <div class="meta">Quem cria conta pede acesso automaticamente. Aprovado aqui, a pessoa consegue conectar. Lembre de incluir o e-mail dela como testador no Google Cloud.</div>
-        <div class="ped-lista" id="cPedidos">${htmlPedidosAgenda()}</div></div>` : ''}
-      <hr class="cfg-hr">
+        <hr class="cfg-hr">
+        <div class="cfg-sec"><button type="button" class="btn" id="cSair" style="align-self:flex-start;color:#dc2626">Sair da conta</button></div>
+      </div>
+      <div class="cfg-pg hidden" data-pagina="pers" data-titulo="Personalização">
       <div class="cfg-sec"><h4>Tema</h4>
         <div class="presets">${Object.entries(TEMAS).map(([k, t]) => `<button type="button" class="preset ${PREF.tema===k?'on':''}" data-tema="${k}">${amostra(t)}${t.nome}</button>`).join('')}</div>
       </div>
@@ -1822,7 +1849,11 @@ function abrirConfig(){
         <div class="cfg-sec"><h4>Menu</h4>${seg('menu', [['horizontal','Horizontal'],['vertical','Vertical']])}</div>
         <div class="cfg-sec"><h4>Densidade do quadro</h4>${seg('densidade', [['normal','Confortável'],['compacta','Compacta']])}</div>
       </div>
-      <hr class="cfg-hr">
+      <div class="cfg-sec">
+        <button type="button" class="btn ghost" id="cPadrao" style="align-self:flex-start;color:var(--muted)">Voltar à aparência padrão</button>
+      </div>
+      </div>
+      <div class="cfg-pg hidden" data-pagina="priv" data-titulo="Privacidade e dados">
       <div class="cfg-sec"><h4>Backup</h4>
         <div class="meta">Baixe um arquivo com suas tarefas, anotações e finanças. Guarde no Drive ou no computador e restaure quando precisar.</div>
         <div class="cfg-row">
@@ -1831,11 +1862,32 @@ function abrirConfig(){
         </div>
         <div class="meta" id="cUltimo"></div>
       </div>
-      <div class="cfg-sec">
-        <button type="button" class="btn ghost" id="cPadrao" style="align-self:flex-start;color:var(--muted)">Voltar à aparência padrão</button>
+        <hr class="cfg-hr">
+        <div class="cfg-sec"><h4>Seus dados</h4><div class="meta">Tudo o que você cadastra fica na sua conta, e cada conta só acessa os próprios registros. Para excluir a conta e os dados, fale com o administrador.</div></div>
+        <div class="cfg-sec"><details class="cfg-termos"><summary>Ler os termos de serviço</summary><div class="lg-ttxt-cfg">${$('#termosOv .lg-ttxt')?.innerHTML || ''}</div></details></div>
+      </div>
+      ${AG.admin ? `<div class="cfg-pg hidden" data-pagina="adm" data-titulo="Administração">
+<div class="cfg-sec"><h4>Acesso ao Google Agenda${AG.pendentes.length ? ` <span class="ped-n">${AG.pendentes.length}</span>` : ''}</h4>
+        <div class="meta">Quem cria conta pede acesso automaticamente. Aprovado aqui, a pessoa consegue conectar. Lembre de incluir o e-mail dela como testador no Google Cloud.</div>
+        <div class="ped-lista" id="cPedidos">${htmlPedidosAgenda()}</div></div>
+      </div>` : ''}
+      <div class="cfg-pg hidden" data-pagina="sobre" data-titulo="Sobre">
+        <div class="cfg-sec"><h4>Taskflow</h4><div class="meta">Versão ${NOVIDADES[0].versao}, de ${NOVIDADES[0].data}.</div></div>
+        <div class="cfg-sec"><button type="button" class="btn" onclick="mostrarNovidades(true)" style="align-self:flex-start">Ver novidades</button></div>
       </div>
     </div>
   </div></div>`;
+  const irPg = pg => {
+    document.querySelectorAll('.cfg-pg').forEach(x => x.classList.toggle('hidden', x.dataset.pagina !== pg));
+    const el = document.querySelector(`.cfg-pg[data-pagina="${pg}"]`);
+    $('#cTitulo').textContent = pg === 'menu' ? 'Configurações' : el.dataset.titulo;
+    $('#cVoltar').classList.toggle('hidden', pg === 'menu');
+    $('#modalRoot').querySelector('.modal-b').scrollTop = 0;
+  };
+  $('#modalRoot').querySelector('[data-pagina="menu"]').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) irPg(b.dataset.pg); });
+  $('#cVoltar').onclick = () => irPg('menu');
+  $('#cSair').onclick = () => { fecharModal(); sb.auth.signOut(); };
+  $('#cAvTopo').innerHTML = S.eu.foto ? `<img src="${esc(S.eu.foto)}" alt="">` : `<i style="background:${corDe(S.eu.id)}">${esc(iniciais(S.eu.nome))}</i>`;
   const ult = (() => { try { return localStorage.getItem('ultimoBackup'); } catch(e){ return null; } })();
   $('#cUltimo').textContent = ult ? 'Último backup baixado neste aparelho: ' + new Date(ult).toLocaleString('pt-BR') : '';
   $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') fecharModal(); });
@@ -2795,6 +2847,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'2.5', data:'28/11/2026', titulo:'Configurações organizadas', itens:[
+    'Configurações agora são separadas em Conta, Personalização, Privacidade e dados, e Sobre.',
+    'Cada parte abre sua própria tela, com botão de voltar.',
+  ]},
   { versao:'2.4', data:'28/11/2026', titulo:'Google Agenda para outras pessoas', itens:[
     'Quem cria conta agora pede acesso ao Google Agenda, e o administrador aprova em Configurações.',
     'Depois de aprovada, a pessoa conecta a própria agenda na aba Agenda.',
