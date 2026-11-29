@@ -821,6 +821,13 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .ga-bt{display:flex;gap:6px}.ga-bt .btn{height:30px;padding:0 10px;font-size:12.5px}
 @media (max-width:700px){.ga-row{grid-template-columns:64px 1fr auto}.ga-bt{grid-column:2 / span 2;justify-content:flex-start}#finNav{overflow-x:auto}#finNav button{white-space:nowrap}}
 .cad-lista .hrow.cad{padding:8px 0;border-top:1px solid var(--line)}.cad-lista .hrow.cad:first-child{border-top:0}
+.rod-lista{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r,12px);overflow:hidden}
+.rod-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line);font-size:14px}.rod-it:first-child{border-top:0}
+.rod-it .ti{width:18px;height:18px;color:var(--muted)}.rod-it.on .ti{color:var(--accent)}.rod-it label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer}
+.rod-it .rod-n{font-size:11px;color:var(--muted);min-width:14px;text-align:center}
+.rod-it .btn{height:28px;width:28px;padding:0;justify-content:center}
+.rod-prev{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:14px;padding:6px 4px;gap:2px}
+.rod-prev span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}.rod-prev .ti{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -1198,7 +1205,7 @@ const TEMAS = {
   vinho:    { nome:'Vinho',    mode:'dark',  v:{ bg:'#140d10', surface:'#1e1418', 'surface-2':'#181014', line:'#2e2026', 'line-2':'#402c35', ink:'#f3e8ec', 'ink-2':'#d6c3ca', muted:'#a08890', accent:'#f472b6' } }
 };
 const ACENTOS = ['#c2410c','#dc2626','#db2777','#7c3aed','#2563eb','#0891b2','#059669','#65a30d','#ca8a04','#18181b'];
-const PREF_PADRAO = { tema:'sistema', acento:null, cantos:'suaves', texto:'normal', densidade:'normal', menu:'horizontal' };
+const PREF_PADRAO = { tema:'sistema', acento:null, cantos:'suaves', texto:'normal', densidade:'normal', menu:'horizontal', rodape:['inicio','quadro','financas','vagas'] };
 let PREF = { ...PREF_PADRAO };
 
 function corTexto(hex){
@@ -1320,7 +1327,7 @@ async function iniciar(user){
     S.eu = perfil(user.id);
     if (!S.eu) { authMsg('Seu perfil não foi encontrado. Fale com o gerente.', true); await sb.auth.signOut(); return; }
     if (S.eu.preferencias && Object.keys(S.eu.preferencias).length) {
-      PREF = { ...PREF_PADRAO, ...S.eu.preferencias }; aplicarTema();
+      PREF = { ...PREF_PADRAO, ...S.eu.preferencias }; aplicarTema(); if (typeof renderRodape === 'function') renderRodape();
       try { localStorage.setItem('pref', JSON.stringify(PREF)); } catch(e){}
     }
     await carregarTarefas();
@@ -1644,7 +1651,8 @@ function trocarAba(a){
   if (a === 'inicio') renderInicio();
   if (a === 'habitos') carregarHabitos();
   try { localStorage.setItem('aba', a); } catch(e){}
-  document.querySelectorAll('#bnav [data-bn]').forEach(b => b.classList.toggle('on', b.dataset.bn === a || (b.dataset.bn === 'mais' && ['agenda','estudos','habitos','notas'].includes(a))));
+  { const sel = typeof rodapeAtual === 'function' ? rodapeAtual() : ['inicio','quadro','financas','vagas'];
+    document.querySelectorAll('#bnav [data-bn]').forEach(b => b.classList.toggle('on', b.dataset.bn === a || (b.dataset.bn === 'mais' && !sel.includes(a)))); }
   $('#fab').classList.toggle('hidden', !FAB[a]);
   window.scrollTo(0, 0);
   $('#viewEquipe').classList.toggle('hidden', a !== 'equipe');
@@ -2020,6 +2028,12 @@ function abrirConfig(modo){
         <div class="cfg-sec"><h4>Menu</h4>${seg('menu', [['horizontal','Horizontal'],['vertical','Vertical']])}</div>
         <div class="cfg-sec"><h4>Densidade do quadro</h4>${seg('densidade', [['normal','Confortável'],['compacta','Compacta']])}</div>
       </div>
+      <hr class="cfg-hr">
+      <div class="cfg-sec"><h4>Rodapé do celular</h4>
+        <div class="meta">Escolha até 4 páginas para a barra de baixo e a ordem delas. As outras ficam no botão Mais.</div>
+        <div class="rod-prev" id="cRodPrev"></div>
+        <div class="rod-lista" id="cRod"></div>
+      </div>
       <div class="cfg-sec">
         <button type="button" class="btn ghost" id="cPadrao" style="align-self:flex-start;color:var(--muted)">Voltar à aparência padrão</button>
       </div>
@@ -2080,7 +2094,22 @@ function abrirConfig(modo){
     const v = e.target.closest('[data-campo] [data-v]'); if (v) { mudarPref({ [v.parentElement.dataset.campo]: v.dataset.v }); marcar(); }
   });
   $('#cCor').addEventListener('input', e => { mudarPref({ acento: e.target.value }); marcar(); });
-  $('#cPadrao').onclick = () => { mudarPref({ ...PREF_PADRAO }); marcar(); };
+  $('#cPadrao').onclick = () => { mudarPref({ ...PREF_PADRAO }); marcar(); renderRodCfg(); renderRodape(); };
+  const renderRodCfg = () => {
+    const sel = rodapeAtual(), resto = PAGINAS_NAV.filter(id => !sel.includes(id)), ordem = [...sel, ...resto];
+    $('#cRod').innerHTML = ordem.map(id => { const i = sel.indexOf(id), on = i >= 0;
+      return `<div class="rod-it ${on ? 'on' : ''}"><label><input type="checkbox" data-rodck="${id}" ${on ? 'checked' : ''} ${!on && sel.length >= 4 ? 'disabled' : ''}>${iconeAba(id)}<span>${nomeAba(id)}</span></label>
+        ${on ? `<span class="rod-n">${i + 1}</span><button type="button" class="btn" data-rodmv="${id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">&uarr;</button><button type="button" class="btn" data-rodmv="${id}" data-d="1" ${i === sel.length - 1 ? 'disabled' : ''} aria-label="Descer">&darr;</button>` : ''}</div>`; }).join('');
+    $('#cRodPrev').innerHTML = [...sel.map(id => `<span>${iconeAba(id)}${nomeAba(id)}</span>`), `<span>${ICONE_MAIS}Mais</span>`].join('');
+  };
+  renderRodCfg();
+  $('#cRod').addEventListener('change', e => { const id = e.target.dataset.rodck; if (!id) return;
+    let sel = rodapeAtual(); sel = e.target.checked ? [...sel, id].slice(0, 4) : sel.filter(x => x !== id);
+    if (!sel.length) { e.target.checked = true; return toast('Deixe pelo menos uma página no rodapé'); }
+    mudarPref({ rodape: sel }); renderRodCfg(); renderRodape(); });
+  $('#cRod').addEventListener('click', e => { const b = e.target.closest('[data-rodmv]'); if (!b) return;
+    const sel = rodapeAtual(), i = sel.indexOf(b.dataset.rodmv), j = i + Number(b.dataset.d); if (j < 0 || j >= sel.length) return;
+    [sel[i], sel[j]] = [sel[j], sel[i]]; mudarPref({ rodape: sel }); renderRodCfg(); renderRodape(); });
   const mostrarFoto = () => { $('#pFoto').innerHTML = S.eu.foto ? `<img src="${esc(S.eu.foto)}" alt="Foto de perfil">` : `<span style="background:${corDe(S.eu.id)}">${esc(iniciais(S.eu.nome))}</span>`; $('#pRemover').classList.toggle('hidden', !S.eu.foto); };
   $('#cPedidos')?.addEventListener('click', async e => {
     const b = e.target.closest('[data-dec]'); if (!b) return;
@@ -3228,6 +3257,26 @@ const FAB = { inicio: () => abrirTarefa(null), quadro: () => abrirTarefa(null), 
   estudos: () => novaPagina(), habitos: () => editarHabito(null), notas: () => abrirNota(), vagas: () => $('#vagNova').click() };
 $('#fab').onclick = () => FAB[S.aba]?.();
 $('#fab').classList.toggle('hidden', !FAB[S.aba]);
+const PAGINAS_NAV = ['inicio','quadro','agenda','financas','estudos','habitos','vagas','notas'];
+const ICONE_MAIS = '<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+const iconeAba = id => document.querySelector(`.tabs .tab[data-tab="${id}"] svg`)?.outerHTML || '';
+const nomeAba = id => document.querySelector(`.tabs .tab[data-tab="${id}"] span`)?.textContent || id;
+function rodapeAtual(){
+  const r = (Array.isArray(PREF.rodape) ? PREF.rodape : PREF_PADRAO.rodape).filter(id => PAGINAS_NAV.includes(id));
+  return [...new Set(r)].slice(0, 4).length ? [...new Set(r)].slice(0, 4) : PREF_PADRAO.rodape.slice();
+}
+function renderRodape(){
+  const sel = rodapeAtual(), resto = PAGINAS_NAV.filter(id => !sel.includes(id));
+  $('#bnav').style.gridTemplateColumns = `repeat(${sel.length + 1},1fr)`;
+  $('#bnav').innerHTML = sel.map(id => `<button data-bn="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join('') + `<button data-bn="mais">${ICONE_MAIS}<span>Mais</span></button>`;
+  const grid = $('#maisOv .sheet-grid');
+  grid.querySelectorAll('[data-ir2]').forEach(b => { if (PAGINAS_NAV.includes(b.dataset.ir2)) b.remove(); });
+  grid.insertAdjacentHTML('afterbegin', resto.map(id => `<button data-ir2="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join(''));
+  const a = S.aba || 'inicio';
+  document.querySelectorAll('#bnav [data-bn]').forEach(b => b.classList.toggle('on', b.dataset.bn === a || (b.dataset.bn === 'mais' && resto.includes(a))));
+  if (typeof marcarPendentes === 'function') try { marcarPendentes(); } catch(e){}
+}
+renderRodape();
 const fecharMais = () => $('#maisOv').classList.add('hidden');
 $('#bnav').addEventListener('click', e => { const b = e.target.closest('[data-bn]'); if (!b) return;
   if (b.dataset.bn === 'mais') $('#maisOv').classList.toggle('hidden'); else { fecharMais(); trocarAba(b.dataset.bn); } });
@@ -3241,6 +3290,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.6', data:'29/11/2026', titulo:'Rodapé do seu jeito', itens:[
+    'No celular, você escolhe quais páginas ficam na barra de baixo (até 4) e em que ordem, em Configurações > Personalização > Rodapé do celular. As outras ficam no botão Mais.',
+  ]},
   { versao:'3.5', data:'29/11/2026', titulo:'Início de volta', itens:[
     'O assistente saiu e o Início voltou a mostrar as tarefas de hoje, o resumo de finanças com gráficos e as vagas que você ainda não viu.',
     'As tarefas continuam podendo ter horário.',
