@@ -284,7 +284,7 @@ textarea.input{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 [data-densidade="compacta"] .wrap{padding-top:16px}
 @media (max-width:600px){ .presets{grid-template-columns:repeat(2,1fr)} }
 
-.subnav{display:inline-grid;grid-template-columns:repeat(4,auto);margin-bottom:16px}
+.subnav{display:inline-grid;grid-template-columns:repeat(7,auto);margin-bottom:16px}
 .subnav button{padding:0 14px}
 .trow{display:grid;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
 .trow:first-child{border-top:0}
@@ -936,6 +936,13 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   #viewInicio .hgrupo .hstats>.hstat:only-child{grid-column:1 / -1}
   #viewInicio .hgrupo .hstats>.hstat:nth-child(3):last-child{grid-column:1 / -1}
 }
+.t-cb{grid-template-columns:1fr auto auto}.t-bem{grid-template-columns:1fr auto}
+.meta-it{padding:14px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.meta-it:first-child{border-top:0}
+.meta-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.meta-top>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.meta-v{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.meta-v b{font-size:15px}
+.meta-bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}.meta-bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+.meta-pe{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.meta-bts{display:flex;gap:6px}.meta-bts .btn{height:30px;padding:0 10px;font-size:12.5px}
+@media (max-width:900px){#finNav{display:flex;overflow-x:auto;scrollbar-width:none}#finNav button{white-space:nowrap;flex:none}.t-cb{grid-template-columns:1fr auto}}
 </style>
 </head>
 <body>
@@ -1103,6 +1110,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <button type="button" data-fv="revenda">Revenda</button>
       <button type="button" data-fv="invest">Investimentos</button>
       <button type="button" data-fv="agenda">Gastos agendados</button>
+      <button type="button" data-fv="patrim">Patrimônio</button>
+      <button type="button" data-fv="metas">Metas</button>
     </div>
     <div id="fvGeral">
     <div class="fin-cards">
@@ -1169,6 +1178,36 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
           <div id="gaMeses" style="padding:6px 16px 16px"></div>
         </section>
       </div>
+    </div>
+    <div id="fvPatrim" class="hidden">
+      <div class="fin-cards">
+        <div class="fin-card"><span>Total em contas</span><b class="mono" id="pContas">R$ 0,00</b></div>
+        <div class="fin-card"><span>Valor atual dos bens</span><b class="mono" id="pBens">R$ 0,00</b><small id="pBensSub"></small></div>
+        <div class="fin-card"><span>Valorização dos bens</span><b class="mono" id="pValor">R$ 0,00</b><small id="pValorSub"></small></div>
+        <div class="fin-card"><span>Patrimônio líquido</span><b class="mono" id="pLiq">R$ 0,00</b><small>contas + bens</small></div>
+      </div>
+      <div class="fin-grid">
+        <section class="panel">
+          <div class="panel-h"><h3>Contas bancárias</h3><span class="sp"></span><button class="btn primary" id="cbNova">+ Conta</button></div>
+          <div id="cbLista"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h3>Bens</h3><span class="sp"></span><button class="btn primary" id="bemNovo">+ Bem</button></div>
+          <div id="bemLista"></div>
+        </section>
+      </div>
+    </div>
+    <div id="fvMetas" class="hidden">
+      <div class="fin-cards">
+        <div class="fin-card"><span>Metas</span><b class="mono" id="mtN">0</b><small id="mtNSub"></small></div>
+        <div class="fin-card"><span>Total dos objetivos</span><b class="mono" id="mtObj">R$ 0,00</b></div>
+        <div class="fin-card"><span>Já guardado</span><b class="mono pos" id="mtAc">R$ 0,00</b></div>
+        <div class="fin-card"><span>Falta</span><b class="mono" id="mtFalta">R$ 0,00</b><small id="mtFaltaSub"></small></div>
+      </div>
+      <section class="panel">
+        <div class="panel-h"><h3>Metas</h3><span class="sp"></span><button class="btn primary" id="mtNova">+ Meta</button></div>
+        <div id="mtLista"></div>
+      </section>
     </div>
     <div id="fvInvest" class="hidden">
       <div class="fin-cards">
@@ -2285,7 +2324,7 @@ async function salvarPerfil(dados){
   return true;
 }
 
-const TABELAS_EXTRAS = ['quadros','clientes','produtos','investimentos','estudos','vagas','habitos','orcamentos','gastos_agendados','concursos'];
+const TABELAS_EXTRAS = ['quadros','clientes','produtos','investimentos','estudos','vagas','habitos','orcamentos','gastos_agendados','concursos','contas_bancarias','bens','metas'];
 async function backupExtras(){
   const r = await Promise.all(TABELAS_EXTRAS.map(t => sb.from(t).select('*')));
   return Object.fromEntries(TABELAS_EXTRAS.map((t, i) => [t, r[i].data || []]));
@@ -2466,7 +2505,8 @@ document.getElementById('finNav').addEventListener('click', e => {
   FX.aba = b.dataset.fv;
   document.querySelectorAll('#finNav button').forEach(x => x.classList.toggle('on', x === b));
   if (FX.aba === 'agenda') carregarAgendados();
-  ['geral','clientes','revenda','invest','agenda'].forEach(k => $('#fv' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== FX.aba));
+  if (FX.aba === 'patrim' || FX.aba === 'metas') carregarPatrimonio();
+  ['geral','clientes','revenda','invest','agenda','patrim','metas'].forEach(k => $('#fv' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== FX.aba));
 });
 // ===== Gastos agendados: o que precisa guardar =====
 const GA = { lista:[] };
@@ -2553,6 +2593,120 @@ $('#gaLista').addEventListener('click', async e => {
   if (g.recorrencia === 'nenhuma') await sb.from('gastos_agendados').delete().eq('id', g.id);
   else await sb.from('gastos_agendados').update({ pagos: [...(g.pagos || []), dt] }).eq('id', g.id);
   toast('Pagamento lançado em Finanças'); carregarFin(); carregarAgendados();
+});
+
+// ===== Patrimônio (contas e bens) e metas =====
+const PT = { contas:[], bens:[], metas:[] };
+const CAT_BENS = { veiculos:'Veículos', eletronicos:'Eletrônicos', imoveis:'Imóveis', moveis:'Móveis', outros:'Outros' };
+async function carregarPatrimonio(){
+  const [c, b, m] = await Promise.all([
+    sb.from('contas_bancarias').select('*').order('ordem').order('criado_em'),
+    sb.from('bens').select('*').order('valor_atual', { ascending:false }),
+    sb.from('metas').select('*').order('prazo', { nullsFirst:false })
+  ]);
+  PT.contas = c.data || []; PT.bens = b.data || []; PT.metas = m.data || [];
+  renderPatrimonio(); renderMetas();
+}
+function renderPatrimonio(){
+  const tc = PT.contas.reduce((a, x) => a + Number(x.saldo), 0), tb = PT.bens.reduce((a, x) => a + Number(x.valor_atual), 0);
+  const ta = PT.bens.reduce((a, x) => a + Number(x.valor_aquisicao), 0), val = tb - ta;
+  $('#pContas').textContent = brl(tc); $('#pBens').textContent = brl(tb);
+  $('#pBensSub').textContent = `${PT.bens.length} ${PT.bens.length === 1 ? 'bem' : 'bens'} · pagou ${brl(ta)}`;
+  $('#pValor').textContent = (val > 0 ? '+' : '') + brl(val); $('#pValor').className = 'mono ' + (val >= 0 ? 'pos' : 'neg');
+  $('#pValorSub').textContent = ta ? `${(val / ta * 100).toFixed(1).replace('.', ',')}% sobre o valor pago` : '';
+  $('#pLiq').textContent = brl(tc + tb);
+  $('#cbLista').innerHTML = PT.contas.length ? PT.contas.map(x => `<div class="trow t-cb click" data-cb="${x.id}"><div style="font-weight:500">${esc(x.nome)}</div><div class="num hide-sm meta">atualizado em ${new Date(x.atualizado_em).toLocaleDateString('pt-BR')}</div><div class="num ${Number(x.saldo) > 0 ? 'pos' : ''}">${brl(x.saldo)}</div></div>`).join('')
+    + `<div class="trow t-cb"><div style="font-weight:600">Total</div><div class="hide-sm"></div><div class="num" style="font-weight:600">${brl(tc)}</div></div>`
+    : '<div class="ag-empty" style="padding:24px 16px;text-align:center">Cadastre suas contas e atualize o saldo de vez em quando.</div>';
+  $('#bemLista').innerHTML = PT.bens.length ? PT.bens.map(x => { const v = x.valor_atual - x.valor_aquisicao;
+    return `<div class="trow t-bem click" data-bem="${x.id}"><div><div style="font-weight:500">${esc(x.nome)}</div><div class="meta">${CAT_BENS[x.categoria] || 'Outros'}${x.data_aquisicao ? ' · desde ' + new Date(x.data_aquisicao + 'T12:00').toLocaleDateString('pt-BR', { month:'short', year:'numeric' }) : ''}</div></div>
+      <div class="num">${brl(x.valor_atual)}<div class="meta ${v >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${v >= 0 ? '+' : ''}${brl(v)}</div></div></div>`; }).join('')
+    : '<div class="ag-empty" style="padding:24px 16px;text-align:center">Registre carro, eletrônicos e outros bens para acompanhar quanto valem.</div>';
+}
+function renderMetas(){
+  const obj = PT.metas.reduce((a, x) => a + Number(x.objetivo), 0), ac = PT.metas.reduce((a, x) => a + Math.min(Number(x.acumulado), Number(x.objetivo)), 0);
+  const feitas = PT.metas.filter(x => Number(x.acumulado) >= Number(x.objetivo) && Number(x.objetivo) > 0).length;
+  $('#mtN').textContent = PT.metas.length; $('#mtNSub').textContent = feitas ? `${feitas} concluída${feitas === 1 ? '' : 's'}` : 'nenhuma concluída ainda';
+  $('#mtObj').textContent = brl(obj); $('#mtAc').textContent = brl(ac); $('#mtFalta').textContent = brl(obj - ac);
+  $('#mtFaltaSub').textContent = obj ? `${Math.round(ac / obj * 100)}% do total` : '';
+  const hoje = hojeISO();
+  $('#mtLista').innerHTML = PT.metas.length ? PT.metas.map(x => {
+    const pct = Number(x.objetivo) ? Math.min(100, x.acumulado / x.objetivo * 100) : 0, falta = Math.max(0, x.objetivo - x.acumulado);
+    let ritmo = '';
+    if (x.prazo && falta > 0) { const meses = Math.max(1, Math.round((new Date(x.prazo + 'T12:00') - new Date(hoje + 'T12:00')) / (30.4 * 864e5)));
+      ritmo = x.prazo < hoje ? ' · prazo passou' : ` · guarde ${brl(falta / meses)} por mês`; }
+    return `<div class="meta-it" data-meta="${x.id}">
+      <div class="meta-top"><div><b>${esc(x.nome)}</b><span class="meta">${esc(x.categoria || '')}${x.prazo ? (x.categoria ? ' · ' : '') + 'até ' + new Date(x.prazo + 'T12:00').toLocaleDateString('pt-BR') : ''}</span></div>
+        <div class="meta-v"><b class="mono">${brl(x.acumulado)}</b><span class="meta">de ${brl(x.objetivo)}</span></div></div>
+      <div class="bar meta-bar"><i style="width:${pct}%"></i></div>
+      <div class="meta-pe"><span class="meta">${pct >= 100 ? 'Meta alcançada' : `${pct.toFixed(0)}% · faltam ${brl(falta)}${ritmo}`}</span>
+        <span class="meta-bts"><button class="btn" data-mtadd="${x.id}">+ Guardar</button><button class="btn ghost" data-mtedit="${x.id}">Editar</button></span></div>
+    </div>`; }).join('')
+    : '<div class="ag-empty" style="padding:24px 16px;text-align:center">Crie metas como reserva de emergência, quitar um financiamento ou uma viagem, e acompanhe o progresso.</div>';
+}
+function abrirContaBanc(x){
+  formModal({ titulo: x ? 'Editar conta' : 'Nova conta', textoSalvar: x ? 'Salvar' : 'Adicionar',
+    campos: [ { id:'nome', label:'Banco ou conta', value:x?.nome || '', required:true, max:80 }, { id:'saldo', label:'Saldo atual', type:'money', value:x?.saldo ?? '' } ],
+    salvar: async v => {
+      const campos = { nome:v.nome, saldo:v.saldo, atualizado_em:new Date().toISOString() };
+      const { error } = x ? await sb.from('contas_bancarias').update(campos).eq('id', x.id) : await sb.from('contas_bancarias').insert({ ...campos, ordem: PT.contas.length });
+      if (error) { toast('Não foi possível salvar'); return false; } toast('Conta salva'); carregarPatrimonio();
+    },
+    excluir: x ? async () => { const { error } = await sb.from('contas_bancarias').delete().eq('id', x.id); if (error) { toast('Não foi possível excluir'); return false; } carregarPatrimonio(); } : null });
+}
+function abrirBem(x){
+  formModal({ titulo: x ? 'Editar bem' : 'Novo bem', textoSalvar: x ? 'Salvar' : 'Adicionar',
+    campos: [
+      { id:'nome', label:'Bem', value:x?.nome || '', required:true, max:120 },
+      { id:'categoria', label:'Categoria', type:'select', value:x?.categoria || 'outros', options:Object.entries(CAT_BENS), half:true },
+      { id:'data_aquisicao', label:'Data de aquisição', type:'date', value:x?.data_aquisicao || '', half:true },
+      { id:'valor_aquisicao', label:'Valor pago', type:'money', value:x?.valor_aquisicao ?? '', half:true },
+      { id:'valor_atual', label:'Valor atual', type:'money', value:x?.valor_atual ?? '', half:true },
+      { id:'local', label:'Localização (opcional)', value:x?.local || '', max:80 },
+      { id:'observacao', label:'Observações (opcional)', type:'textarea', value:x?.observacao || '' }
+    ],
+    salvar: async v => {
+      const campos = { ...v, data_aquisicao: v.data_aquisicao || null, local: v.local || null, observacao: v.observacao || null };
+      const { error } = x ? await sb.from('bens').update(campos).eq('id', x.id) : await sb.from('bens').insert(campos);
+      if (error) { toast('Não foi possível salvar'); return false; } toast('Bem salvo'); carregarPatrimonio();
+    },
+    excluir: x ? async () => { const { error } = await sb.from('bens').delete().eq('id', x.id); if (error) { toast('Não foi possível excluir'); return false; } carregarPatrimonio(); } : null });
+}
+function abrirMeta(x){
+  formModal({ titulo: x ? 'Editar meta' : 'Nova meta', textoSalvar: x ? 'Salvar' : 'Criar meta',
+    campos: [
+      { id:'nome', label:'Meta', value:x?.nome || '', required:true, max:120 },
+      { id:'categoria', label:'Categoria (opcional)', value:x?.categoria || '', max:60, half:true },
+      { id:'prazo', label:'Prazo (opcional)', type:'date', value:x?.prazo || '', half:true },
+      { id:'objetivo', label:'Valor objetivo', type:'money', value:x?.objetivo ?? '', required:true, half:true },
+      { id:'acumulado', label:'Já guardado', type:'money', value:x?.acumulado ?? 0, half:true },
+      { id:'observacao', label:'Observações (opcional)', type:'textarea', value:x?.observacao || '' }
+    ],
+    salvar: async v => {
+      if (!v.objetivo) { toast('Informe o valor objetivo'); return false; }
+      const campos = { ...v, categoria: v.categoria || null, prazo: v.prazo || null, observacao: v.observacao || null };
+      const { error } = x ? await sb.from('metas').update(campos).eq('id', x.id) : await sb.from('metas').insert(campos);
+      if (error) { toast('Não foi possível salvar'); return false; } toast('Meta salva'); carregarPatrimonio();
+    },
+    excluir: x ? async () => { const { error } = await sb.from('metas').delete().eq('id', x.id); if (error) { toast('Não foi possível excluir'); return false; } carregarPatrimonio(); } : null });
+}
+function guardarNaMeta(x){
+  formModal({ titulo: 'Guardar na meta', textoSalvar: 'Guardar',
+    campos: [ { id:'valor', label:`Quanto você guardou para "${x.nome}"`, type:'money', value:'', required:true } ],
+    salvar: async v => {
+      if (!v.valor) { toast('Informe o valor'); return false; }
+      const { error } = await sb.from('metas').update({ acumulado: Number(x.acumulado) + v.valor }).eq('id', x.id);
+      if (error) { toast('Não foi possível salvar'); return false; } toast('Valor guardado'); carregarPatrimonio();
+    } });
+}
+$('#cbNova').onclick = () => abrirContaBanc(null);
+$('#bemNovo').onclick = () => abrirBem(null);
+$('#mtNova').onclick = () => abrirMeta(null);
+$('#cbLista').addEventListener('click', e => { const r = e.target.closest('[data-cb]'); if (r) abrirContaBanc(PT.contas.find(x => x.id === r.dataset.cb)); });
+$('#bemLista').addEventListener('click', e => { const r = e.target.closest('[data-bem]'); if (r) abrirBem(PT.bens.find(x => x.id === r.dataset.bem)); });
+$('#mtLista').addEventListener('click', e => {
+  const a = e.target.closest('[data-mtadd]'); if (a) return guardarNaMeta(PT.metas.find(x => x.id === a.dataset.mtadd));
+  const ed = e.target.closest('[data-mtedit]'); if (ed) return abrirMeta(PT.metas.find(x => x.id === ed.dataset.mtedit));
 });
 
 function noMes(d){ return d && d.slice(0,7) === isoLocal(F.mes).slice(0,7); }
@@ -3455,6 +3609,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.8', data:'29/11/2026', titulo:'Patrimônio e metas', itens:[
+    'Finanças ganhou a aba Patrimônio, com o saldo de cada conta bancária, seus bens (quanto pagou e quanto valem hoje) e o patrimônio líquido.',
+    'E a aba Metas, com o progresso de cada objetivo, quanto falta e quanto guardar por mês para chegar no prazo.',
+  ]},
   { versao:'4.7', data:'29/11/2026', titulo:'Resumo por área', itens:[
     'Os cartões do Início agora ficam agrupados em Tarefas e rotina, Finanças e Carreira, com números maiores e mais espaço.',
   ]},
