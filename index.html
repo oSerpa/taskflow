@@ -755,6 +755,11 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .perfil-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
 .perfil-stats div{border:1px solid var(--line);border-radius:var(--r,12px);padding:10px 12px;display:flex;flex-direction:column}
 .perfil-stats b{font-size:15px}.perfil-stats span{font-size:12px;color:var(--muted)}
+.x-prev{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.x-n{font-weight:500;margin-bottom:6px}
+.x-prev ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.x-prev li{display:flex;flex-direction:column;font-size:13.5px}.x-prev li span{font-size:12px;color:var(--muted)}
+.x-chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.x-chk input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1015,6 +1020,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <select class="input" id="vagFonte" style="width:auto;height:34px"><option value="">Todos os sites</option></select>
       <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="vagBusca" placeholder="Buscar vaga ou empresa"></div>
       <button class="btn" id="vagHorarios" title="Horários da busca automática"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horários</button>
+      <button class="btn" id="vagLimpar" title="Excluir vagas em lote"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Excluir vagas</button>
       <button class="btn" id="vagNova">+ Adicionar vaga</button>
     </div>
     <div class="setores" id="vagSetores"></div>
@@ -2487,6 +2493,73 @@ function renderVagas(){
 }
 $('#vagFiltro').addEventListener('click', e => { const b = e.target.closest('[data-vf]'); if (!b) return; V.filtro = b.dataset.vf; document.querySelectorAll('#vagFiltro button').forEach(x => x.classList.toggle('on', x === b)); renderVagas(); });
 $('#vagFonte').onchange = e => { V.fonte = e.target.value; renderVagas(); };
+// ===== Excluir vagas em lote, por filtros =====
+$('#vagLimpar').onclick = () => {
+  const fontes = [...new Set(V.lista.map(v => v.fonte).filter(Boolean))].sort();
+  const setores = [...new Set(V.lista.map(setorDe))].sort();
+  $('#modalRoot').innerHTML = `<div class="overlay" id="ov"><div class="modal" style="max-width:560px">
+    <div class="modal-h"><h3>Excluir vagas</h3><span style="flex:1"></span><button class="btn ghost" id="xFechar">Fechar</button></div>
+    <div class="modal-b">
+      <div class="meta">Escolha os filtros. Só as vagas que baterem com todos eles serão excluídas, e elas não voltam nas próximas buscas.</div>
+      <div class="field"><label>Cargo contém</label><input class="input" id="xCargo" placeholder="Ex.: vendedor, motorista (separe por vírgula)"></div>
+      <div class="field"><label>Cargo não contém</label><input class="input" id="xCargoNao" placeholder="Ex.: estágio, desenvolvedor (mantém essas)"></div>
+      <div class="row2">
+        <div class="field"><label>Publicada antes de</label><input class="input" type="date" id="xAntes"></div>
+        <div class="field"><label>Publicada depois de</label><input class="input" type="date" id="xDepois"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Setor</label><select class="input" id="xSetor"><option value="">Todos</option>${setores.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
+        <div class="field"><label>Site</label><select class="input" id="xFonte"><option value="">Todos</option>${fontes.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label>Situação</label><select class="input" id="xStatus">
+        <option value="nova">Só as novas (ainda não vistas)</option>
+        <option value="nova,salva">Novas e salvas</option>
+        <option value="nova,salva,descartada,recusado">Todas, menos enviadas e entrevistas</option>
+      </select></div>
+      <label class="x-chk"><input type="checkbox" id="xSemContato"> Só vagas sem e-mail ou telefone</label>
+      <div class="x-prev" id="xPrev"></div>
+    </div>
+    <div class="modal-f"><span style="flex:1"></span><button class="btn" id="xCancelar">Cancelar</button><button class="btn danger" id="xExcluir" disabled>Excluir</button></div>
+  </div></div>`;
+  $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') fecharModal(); });
+  $('#xFechar').onclick = $('#xCancelar').onclick = fecharModal;
+  const termos = id => $(id).value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+  let alvo = [], confirmar = false;
+  const calc = () => {
+    const sim = termos('#xCargo'), nao = termos('#xCargoNao'), antes = $('#xAntes').value, depois = $('#xDepois').value;
+    const sts = $('#xStatus').value.split(','), setor = $('#xSetor').value, fonte = $('#xFonte').value, semCt = $('#xSemContato').checked;
+    const algum = sim.length || nao.length || antes || depois || setor || fonte || semCt;
+    alvo = !algum ? [] : V.lista.filter(v => {
+      const cargo = (v.titulo || '').toLowerCase(), data = v.publicada_em || isoLocal(v.encontrada_em);
+      return sts.includes(v.status)
+        && (!sim.length || sim.some(t => cargo.includes(t)))
+        && (!nao.length || !nao.some(t => cargo.includes(t)))
+        && (!antes || data < antes) && (!depois || data > depois)
+        && (!setor || setorDe(v) === setor) && (!fonte || v.fonte === fonte)
+        && (!semCt || (!v.contato_email && !v.contato_telefone));
+    });
+    confirmar = false;
+    $('#xExcluir').disabled = !alvo.length;
+    $('#xExcluir').textContent = alvo.length ? `Excluir ${alvo.length} vaga${alvo.length === 1 ? '' : 's'}` : 'Excluir';
+    $('#xPrev').innerHTML = !algum ? '<div class="meta">Escolha pelo menos um filtro.</div>'
+      : !alvo.length ? '<div class="meta">Nenhuma vaga bate com esses filtros.</div>'
+      : `<div class="x-n">${alvo.length} vaga${alvo.length === 1 ? '' : 's'} ${alvo.length === 1 ? 'será excluída' : 'serão excluídas'}:</div><ul>${alvo.slice(0, 8).map(v => `<li><b>${esc(v.titulo)}</b><span>${esc([v.empresa, v.publicada_em ? fmtData(v.publicada_em) : '', v.fonte].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>${alvo.length > 8 ? `<div class="meta">e mais ${alvo.length - 8}.</div>` : ''}`;
+  };
+  $('#modalRoot').querySelectorAll('input,select').forEach(el => el.addEventListener(el.tagName === 'SELECT' || el.type !== 'text' ? 'change' : 'input', calc));
+  calc();
+  $('#xExcluir').onclick = async () => {
+    if (!alvo.length) return;
+    if (!confirmar) { confirmar = true; $('#xExcluir').textContent = `Confirmar: excluir ${alvo.length}`; return; }
+    $('#xExcluir').disabled = true; $('#xExcluir').textContent = 'Excluindo...';
+    const ids = alvo.map(v => v.id), links = alvo.map(v => ({ link: v.link }));
+    for (let i = 0; i < links.length; i += 200) await sb.from('vagas_excluidas').upsert(links.slice(i, i + 200), { onConflict:'dono_id,link', ignoreDuplicates:true });
+    let erro = false;
+    for (let i = 0; i < ids.length; i += 200) { const { error } = await sb.from('vagas').delete().in('id', ids.slice(i, i + 200)); if (error) erro = true; }
+    fecharModal();
+    if (erro) toast('Algumas vagas não foram excluídas'); else toast(`${ids.length} vaga${ids.length === 1 ? ' excluída' : 's excluídas'}`);
+    carregarVagas();
+  };
+};
 const horasVagas = () => Array.isArray(PREF.vagas_horas) ? PREF.vagas_horas : [6, 17];
 function atualizarSubVagas(){
   const fmt = d => new Date(d).toLocaleString('pt-BR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
@@ -2856,6 +2929,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'2.7', data:'29/11/2026', titulo:'Excluir vagas em lote', itens:[
+    'Na aba Vagas, o botão Excluir vagas apaga várias de uma vez por cargo, data de publicação, setor, site e contato.',
+    'Antes de apagar, aparece quantas e quais vagas serão excluídas. As excluídas não voltam nas próximas buscas.',
+  ]},
   { versao:'2.6', data:'29/11/2026', titulo:'Perfil separado', itens:[
     'Tocar no seu nome ou foto no topo abre a tela Meu perfil, com foto, nome e um resumo das suas tarefas.',
     'Configurações ficaram só com Personalização, Privacidade e dados, Administração e Sobre.',
