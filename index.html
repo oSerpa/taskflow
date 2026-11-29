@@ -844,6 +844,25 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   [data-menu="vertical"] .sheet-ov{z-index:61}
 }
 .bnav .rail-fechar{display:none}
+/* Configurações: cada grupo em um cartão, com espaço entre eles */
+.cfg-pg:not(.hidden){display:flex;flex-direction:column;gap:16px}
+.cfg-pg .cfg-hr{display:none}
+.cfg-pg .cfg-sec{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r,14px);padding:16px;gap:12px}
+.cfg-pg .cfg-sec h4{font-size:14.5px;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cfg-pg .cfg-sec .meta{margin-top:-6px;line-height:1.5}
+.cfg-pg .row2{gap:16px}
+.cfg-pg .cfg-sec:has(#cPadrao){background:none;border:0;padding:0;align-items:center}
+.cfg-pg .cfg-sec:has(#cSair){background:none;border:0;padding:0}
+.cfg-pg #cSair{align-self:stretch !important;justify-content:center;height:44px;border-color:color-mix(in srgb,#dc2626 35%,var(--line))}
+.cfg-pg .perfil-stats{margin-top:0}
+.cfg-pg .perfil-stats div{background:var(--surface-2)}
+.cfg-pg .accents{gap:10px;flex-wrap:wrap}
+.cfg-pg .presets{gap:10px}
+.cfg-pg .rod-lista{background:var(--surface)}
+.cfg-pg .rod-prev{background:var(--surface)}
+.cfg-pg .cfg-termos{padding-top:2px}
+.cfg-modal .modal-b{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media (max-width:700px){.cfg-pg .cfg-sec{padding:14px}.cfg-pg:not(.hidden){gap:14px}}
 </style>
 </head>
 <body>
@@ -3327,6 +3346,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.0', data:'29/11/2026', titulo:'Configurações mais organizadas', itens:[
+    'Cada grupo das Configurações e do Meu perfil agora fica em um cartão próprio, com mais espaço entre os itens.',
+  ]},
   { versao:'3.9', data:'29/11/2026', titulo:'Ordem das páginas', itens:[
     'Em Configurações > Personalização > Páginas no celular, você muda a ordem de todas as páginas. Ela vale para o rodapé, para o Mais e para a barra lateral.',
     'No menu vertical, a barra lateral agora mostra todas as páginas.',
