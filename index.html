@@ -752,6 +752,9 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .cfg-voltar{padding:0 8px;margin-right:4px}
 .cfg-termos summary{cursor:pointer;font-weight:500}
 .lg-ttxt-cfg{font-size:13.5px;line-height:1.55;color:var(--muted);margin-top:10px}.lg-ttxt-cfg p{margin:0 0 10px}
+.perfil-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:14px}
+.perfil-stats div{border:1px solid var(--line);border-radius:var(--r,12px);padding:10px 12px;display:flex;flex-direction:column}
+.perfil-stats b{font-size:15px}.perfil-stats span{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1790,8 +1793,9 @@ document.addEventListener('keydown', e => {
 
 // ===== Configurações: aparência e backup =====
 $('#configBtn').onclick = () => abrirConfig();
-document.querySelector('.me')?.addEventListener('click', () => abrirConfig());
-function abrirConfig(){
+document.querySelector('.me')?.addEventListener('click', () => abrirPerfil());
+function abrirPerfil(){ abrirConfig('perfil'); }
+function abrirConfig(modo){
   const seg = (campo, ops) => `<div class="seg" style="grid-template-columns:repeat(${ops.length},1fr)" data-campo="${campo}">${ops.map(([v, n]) => `<button type="button" data-v="${v}" class="${PREF[campo]===v?'on':''}">${n}</button>`).join('')}</div>`;
   const amostra = t => {
     const bg = t.v?.bg || (t.mode === 'dark' ? '#111110' : t.mode === 'light' ? '#f4f3ef' : 'linear-gradient(135deg,#f4f3ef 50%,#111110 50%)');
@@ -1803,17 +1807,15 @@ function abrirConfig(){
     <div class="modal-h"><button class="btn ghost cfg-voltar hidden" id="cVoltar" aria-label="Voltar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><h3 id="cTitulo">Configurações</h3><span class="sp" style="flex:1"></span><button class="btn ghost" id="cFechar">Fechar</button></div>
     <div class="modal-b">
       <div class="cfg-pg" data-pagina="menu">
-        <div class="cfg-perfil-topo" data-pg="conta"><span id="cAvTopo"></span><div><b>${esc(S.eu?.nome || '')}</b><small>${esc(S.eu?.email || '')}</small></div><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div>
         <div class="cfg-lista">
-          <button type="button" class="cfg-item" data-pg="conta"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="cfg-tx"><b>Conta</b><small>Nome, foto de perfil e sair</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
           <button type="button" class="cfg-item" data-pg="pers"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg></span><span class="cfg-tx"><b>Personalização</b><small>Tema, cores, texto e menu</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
           <button type="button" class="cfg-item" data-pg="priv"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="cfg-tx"><b>Privacidade e dados</b><small>Backup e termos de serviço</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
           ${AG.admin ? `<button type="button" class="cfg-item" data-pg="adm"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span><span class="cfg-tx"><b>Administração${AG.pendentes.length ? ' <span class="ped-n">' + AG.pendentes.length + '</span>' : ''}</b><small>Pedidos de acesso ao Google Agenda</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>` : ''}
           <button type="button" class="cfg-item" data-pg="sobre"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="cfg-tx"><b>Sobre</b><small>Novidades e versão do app</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
       </div>
-      <div class="cfg-pg hidden" data-pagina="conta" data-titulo="Conta">
-      <div class="cfg-sec"><h4>Perfil</h4>
+      <div class="cfg-pg hidden" data-pagina="conta" data-titulo="Meu perfil">
+      <div class="cfg-sec">
         <div class="perfil-box">
           <div class="perfil-foto" id="pFoto"></div>
           <div class="perfil-acoes">
@@ -1827,6 +1829,7 @@ function abrirConfig(){
         </div>
         <div class="meta">${esc(S.eu?.email || '')}</div>
       </div>
+        <div class="perfil-stats" id="pStats"></div>
         <hr class="cfg-hr">
         <div class="cfg-sec"><button type="button" class="btn" id="cSair" style="align-self:flex-start;color:#dc2626">Sair da conta</button></div>
       </div>
@@ -1887,7 +1890,13 @@ function abrirConfig(){
   $('#modalRoot').querySelector('[data-pagina="menu"]').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) irPg(b.dataset.pg); });
   $('#cVoltar').onclick = () => irPg('menu');
   $('#cSair').onclick = () => { fecharModal(); sb.auth.signOut(); };
-  $('#cAvTopo').innerHTML = S.eu.foto ? `<img src="${esc(S.eu.foto)}" alt="">` : `<i style="background:${corDe(S.eu.id)}">${esc(iniciais(S.eu.nome))}</i>`;
+  if (modo === 'perfil') {
+    irPg('conta'); $('#cVoltar').classList.add('hidden');
+    const feitas = S.tarefas.filter(t => t.status === 'concluido' && t.responsavel_id === S.eu.id).length;
+    const abertas = S.tarefas.filter(t => t.status !== 'concluido' && t.responsavel_id === S.eu.id).length;
+    const desde = S.eu.criado_em ? new Date(S.eu.criado_em).toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' }) : '';
+    $('#pStats').innerHTML = `<div><b>${abertas}</b><span>tarefas abertas</span></div><div><b>${feitas}</b><span>concluídas</span></div>${desde ? `<div><b>${desde}</b><span>membro desde</span></div>` : ''}`;
+  } else $('#pStats').remove();
   const ult = (() => { try { return localStorage.getItem('ultimoBackup'); } catch(e){ return null; } })();
   $('#cUltimo').textContent = ult ? 'Último backup baixado neste aparelho: ' + new Date(ult).toLocaleString('pt-BR') : '';
   $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') fecharModal(); });
@@ -2847,6 +2856,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'2.6', data:'29/11/2026', titulo:'Perfil separado', itens:[
+    'Tocar no seu nome ou foto no topo abre a tela Meu perfil, com foto, nome e um resumo das suas tarefas.',
+    'Configurações ficaram só com Personalização, Privacidade e dados, Administração e Sobre.',
+  ]},
   { versao:'2.5', data:'28/11/2026', titulo:'Configurações organizadas', itens:[
     'Configurações agora são separadas em Conta, Personalização, Privacidade e dados, e Sobre.',
     'Cada parte abre sua própria tela, com botão de voltar.',
