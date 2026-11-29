@@ -45,3 +45,4 @@ alter table public.perfis add column if not exists foto text check (foto is null
 -- 28/11: acesso ao Google Agenda aprovado pelo administrador (tabelas admins e agenda_acessos, funções eh_admin, pedir_acesso_agenda, decidir_acesso_agenda, gatilho pedido_agenda em perfis). Ver migration agenda_acessos no Supabase.
 -- 29/11: tabela vagas_excluidas (dono_id, link) e gatilho pular_vaga_excluida em vagas: vaga excluída pelo usuário não volta na busca.
 -- 29/11: tabela concursos (DF e GO), RLS so o dono, unique (dono_id, link_fonte). Atualizada todo dia 7:13 pela tarefa 'Concursos DF e GO no Taskflow'.
+-- 29/11: função listar_cadastros() (só admin) para a lista de pessoas cadastradas no Início.
