@@ -47,3 +47,6 @@ alter table public.perfis add column if not exists foto text check (foto is null
 -- 29/11: tabela concursos (DF e GO), RLS so o dono, unique (dono_id, link_fonte). Atualizada todo dia 7:13 pela tarefa 'Concursos DF e GO no Taskflow'.
 -- 29/11: função listar_cadastros() (só admin) para a lista de pessoas cadastradas no Início.
 -- 29/11: tabela gastos_agendados (descricao, valor, data, categoria, recorrencia nenhuma/mensal/anual, ate, pagos date[]), RLS so o dono.
+
+-- 29/11/2026: horário opcional da tarefa
+alter table public.tarefas add column if not exists hora time;

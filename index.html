@@ -1559,7 +1559,7 @@ function cardHTML(t, hoje){
     ${(t.etiquetas||[]).length ? `<div class="tags">${t.etiquetas.map(g => `<span class="tag" style="--tg:${corDe(g)}">${esc(g)}</span>`).join('')}</div>` : ''}
     <div class="card-f">
       <span class="prio ${t.prioridade}">${PRIO[t.prioridade]}</span>
-      ${t.prazo ? `<span class="due mono ${late?'late':''}">${late ? 'Atrasada · ' : ehHoje ? 'Hoje · ' : ''}${fmtData(t.prazo)}</span>` : ''}
+      ${t.prazo ? `<span class="due mono ${late?'late':''}">${late ? 'Atrasada · ' : ehHoje ? 'Hoje · ' : ''}${fmtData(t.prazo)}${t.hora ? ' · ' + t.hora.slice(0, 5) : ''}</span>` : ''}
       <span class="card-ic">${(t.checklist||[]).length ? `<span class="mono ${t.checklist.every(c=>c.feito)?'ok':''}" title="Checklist">&#10003; ${t.checklist.filter(c=>c.feito).length}/${t.checklist.length}</span>` : ''}${t.notas ? '<span title="Tem anotações">&#9998;</span>' : ''}${t.link ? '<span title="Tem link">&#128279;</span>' : ''}</span>
     </div>
   </article>`;
@@ -1596,7 +1596,7 @@ function abrirTarefa(t){
       </div>
       <div class="row2">
         <div class="field"><label>Início</label><input class="input" type="date" id="mInicio" value="${t.inicio||''}"></div>
-        <div class="field"><label>Prazo</label><input class="input" type="date" id="mPrazo" value="${t.prazo||''}"></div>
+        <div class="field"><label>Prazo</label><div style="display:flex;gap:6px"><input class="input" type="date" id="mPrazo" value="${t.prazo||''}"><input class="input" type="time" id="mHora" value="${(t.hora||'').slice(0,5)}" style="max-width:120px" title="Horário (opcional)"></div></div>
       </div>
       <div class="field"><label>Etiquetas (separe por vírgula)</label><input class="input" id="mTags" placeholder="faculdade, urgente, cliente X" value="${esc((t.etiquetas||[]).join(', '))}"></div>
       <div class="field"><label>Checklist</label>
@@ -1641,7 +1641,7 @@ function abrirTarefa(t){
     if (!titulo) return;
     const campos = {
       titulo, descricao: $('#mDesc').value.trim() || null, status: $('#mStatus').value, prioridade: $('#mPrio').value,
-      inicio: $('#mInicio').value || null, prazo: $('#mPrazo').value || null,
+      inicio: $('#mInicio').value || null, prazo: $('#mPrazo').value || null, hora: $('#mHora').value || null,
       etiquetas: [...new Set($('#mTags').value.split(',').map(x => x.trim()).filter(Boolean))].slice(0, 12),
       checklist: check.filter(c => c.texto.trim()).map(c => ({ texto: c.texto.trim(), feito: !!c.feito })),
       link: $('#mLink').value.trim() || null, notas: $('#mNotas').value.trim() || null,
@@ -1731,7 +1731,7 @@ function renderHoje(){
   $('#hTarefas').innerHTML = doDia.length ? doDia.slice(0, 12).map(t => `<div class="hrow"><button class="hcheck" data-feito="${t.id}" title="Concluir">&#10003;</button>
       <span class="grow" data-abrir-t="${t.id}" style="cursor:pointer">${esc(t.titulo)}</span>
       ${qn(t.quadro_id) ? `<span class="hsub">${esc(qn(t.quadro_id))}</span>` : ''}
-      <span class="mono" style="${t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo < hoje ? 'atrasada' : 'hoje'}</span></div>`).join('')
+      <span class="mono" style="${t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo < hoje ? 'atrasada' : 'hoje'}${t.hora ? ' ' + t.hora.slice(0, 5) : ''}</span></div>`).join('')
     : '<div class="hempty">Nada vencendo hoje.</div>';
 }
 document.getElementById('qHoje').addEventListener('click', async e => {
@@ -1803,7 +1803,7 @@ function renderBot(){
 function listaTarefasBot(ts, vazio){
   if (!ts.length) return `<div class="bot-vazio">${vazio}</div>`;
   const hoje = hojeISO();
-  return `<div class="bot-lista">${ts.slice(0, 10).map(t => `<div class="bot-t"><button class="hcheck" data-bfeito="${t.id}" title="Concluir">&#10003;</button><span class="grow" data-babrir="${t.id}">${esc(t.titulo)}</span><span class="hsub" style="${t.prazo && t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo ? (t.prazo < hoje ? 'atrasada · ' : '') + fmtData(t.prazo) : esc(nomeStatus(t))}</span></div>`).join('')}${ts.length > 10 ? `<div class="hsub">e mais ${ts.length - 10}. <button class="lnk" data-bir="quadro">Ver no quadro</button></div>` : ''}</div>`;
+  return `<div class="bot-lista">${ts.slice(0, 10).map(t => `<div class="bot-t"><button class="hcheck" data-bfeito="${t.id}" title="Concluir">&#10003;</button><span class="grow" data-babrir="${t.id}">${esc(t.titulo)}</span><span class="hsub" style="${t.prazo && t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo ? (t.prazo < hoje ? 'atrasada · ' : '') + fmtData(t.prazo) + (t.hora ? ' ' + t.hora.slice(0, 5) : '') : esc(nomeStatus(t))}</span></div>`).join('')}${ts.length > 10 ? `<div class="hsub">e mais ${ts.length - 10}. <button class="lnk" data-bir="quadro">Ver no quadro</button></div>` : ''}</div>`;
 }
 function acharTarefa(trecho){
   const q = semAcento(trecho).replace(/^(a|o|tarefa|de|da|do)\s+/g, '').trim(); if (!q) return [];
@@ -1826,8 +1826,26 @@ const DESTINOS = [
   [/config|tema|aparencia|backup|ajuste/, () => (abrirConfig(), 'Configurações')],
   [/novidade/, () => (mostrarNovidades(true), 'as novidades')],
 ];
-async function botResponder(txt){
-  const t = semAcento(txt).replace(/[?!.]+$/g, '').trim(), hoje = hojeISO();
+const BOT_PREF = /^(por favor|por gentileza|pfv|pf|ei|ok|beleza|entao|tipo|assistente|eu|quero que (voce|vc)|gostaria que (voce|vc)|preciso que (voce|vc)|queria que (voce|vc)|quero|queria|gostaria de|voce pode|vc pode|voce poderia|vc poderia|voce consegue|vc consegue|pode|poderia|consegue|tem como|da pra|da para|me ajuda a|me ajude a|favor|agora|me)\s*,?\s+/;
+function limparPedido(txt){
+  let base = txt.trim().replace(/[?!.,]+$/g, '').trim(), n = semAcento(base);
+  if (n.length !== base.length) return { base, n };
+  for (let i = 0; i < 6; i++) {
+    const m = n.match(BOT_PREF); if (!m || m[0].length >= n.length) break;
+    n = n.slice(m[0].length); base = base.slice(m[0].length);
+  }
+  const suf = n.match(/,?\s+(por favor|pfv|pra mim|para mim|ai)$/); if (suf) { n = n.slice(0, -suf[0].length); base = base.slice(0, -suf[0].length); }
+  return { base: base.trim(), n: n.trim() };
+}
+async function criarTarefaBot(texto){
+  const r = interpretarRapida(texto); if (!r.titulo) return botFala('Qual é o nome da tarefa? Ex.: "criar tarefa pagar a internet amanhã".');
+  r.titulo = r.titulo.charAt(0).toUpperCase() + r.titulo.slice(1);
+  const ok = await salvarTarefa(null, { ...r, status:'a_fazer', quadro_id:S.quadroAtual, responsavel_id:S.eu.id });
+  return botFala(ok ? `Criei a tarefa <b>${esc(r.titulo)}</b>${r.prazo ? ' para ' + (r.prazo === hojeISO() ? 'hoje' : fmtData(r.prazo)) : ''}${r.hora ? ' às ' + r.hora.replace(':00', 'h') : ''}${r.prioridade !== 'media' ? ', prioridade ' + r.prioridade : ''}.` : 'Não consegui criar a tarefa agora. Tente de novo.', ok ? '<div><button class="lnk" data-bir="quadro">Ver no quadro</button></div>' : '');
+}
+async function botResponder(entrada){
+  const lp = limparPedido(entrada), txt = lp.base;
+  const t = lp.n, hoje = hojeISO();
   const abertas = S.tarefas.filter(x => x.status !== 'concluido');
   const dia = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + n); return isoLocal(d); };
   let m;
@@ -1836,20 +1854,30 @@ async function botResponder(txt){
   if (/^(ajuda|help|o que (voce|vc) (faz|sabe)|comandos)/.test(t)) return botFala(`Eu entendo pedidos como:<ul class="bot-ul">
     <li>"o que tenho pra hoje?", "tarefas atrasadas", "tarefas da semana", "tarefas em andamento"</li>
     <li>"buscar tarefa relatório"</li>
-    <li>"criar tarefa estudar SQL amanhã !alta" (aceita hoje, amanhã, 10/12, !alta, !baixa e #etiqueta)</li>
-    <li>"concluir relatório", "mover relatório para em andamento"</li>
+    <li>"tenho que mandar um email pro chefe hoje às 21h", "lembrar de pagar a luz sexta", "criar tarefa estudar SQL dia 5 urgente"</li>
+    <li>"concluir relatório", "a tarefa relatório tá pronta", "mover relatório pra em andamento", "apagar tarefa relatório"</li>
     <li>"quanto gastei este mês?", "qual meu saldo?"</li>
     <li>"quantas vagas novas?", "concursos abertos"</li>
     <li>"abrir vagas", "ir para finanças", "abrir configurações"</li></ul>`);
   // Criar tarefa
-  if ((m = t.match(/^(criar|crie|cria|adicionar|adicione|adiciona|nova|novo|lembrar de|me lembre de|lembre-me de|anotar)\s+(uma\s+)?(tarefa\s+)?(de\s+|para\s+|:\s*)?(.+)$/))) {
-    const original = txt.trim().replace(/^(criar|crie|cria|adicionar|adicione|adiciona|nova|novo|lembrar de|me lembre de|lembre-me de|anotar)\s+(uma\s+)?(tarefa\s+)?(de\s+|para\s+|:\s*)?/i, '');
-    const r = interpretarRapida(original); if (!r.titulo) return botFala('Qual é o nome da tarefa? Ex.: "criar tarefa pagar a internet amanhã".');
-    const ok = await salvarTarefa(null, { ...r, status:'a_fazer', quadro_id:S.quadroAtual, responsavel_id:S.eu.id });
-    return botFala(ok ? `Criei a tarefa <b>${esc(r.titulo)}</b>${r.prazo ? ' para ' + fmtData(r.prazo) : ''}${r.prioridade !== 'media' ? ', prioridade ' + r.prioridade : ''}.` : 'Não consegui criar a tarefa agora. Tente de novo.');
+  const CRIA = /^((criar|crie|cria|adicionar|adicione|adiciona|anotar|anote|anota|agendar|agende|agenda|registrar|registre|registra|lembrar|lembre|lembra|lembre-me|nova|novo)(\s+(uma|um|a|o))?(\s+(tarefa|lembrete|atividade))?|(colocar|coloque|coloca|botar|bota|bote|incluir|inclua|inclui|por|poe|fazer|faz|faca|marcar|marca|marque)(\s+(uma|um))?\s+(tarefa|lembrete|atividade)|(tarefa|lembrete|nova tarefa))(\s+(de|para|pra|que|:))?[\s:]+(?=\S)/;
+  if ((m = t.match(CRIA)) && !/^(agenda|nova|novo|tarefa)$/.test(t)) return criarTarefaBot(txt.slice(m[0].length));
+  // "tenho que pagar a luz amanha", "preciso estudar SQL"
+  if ((m = t.match(/^(tenho que|tenho de|preciso|nao posso esquecer de|nao esquecer de|nao esquece de|nao me deixa esquecer de|vou ter que|devo)\s+(de\s+)?(?=\S)/)) && !/^(ver|saber|olhar|abrir|consultar|checar|conferir)\b/.test(t.slice(m[0].length))) return criarTarefaBot(txt.slice(m[0].length));
+  // Frase com horário que não é pergunta vira tarefa ("reunião com cliente amanhã às 15h")
+  if (interpretarRapida(txt).hora && !/\?/.test(entrada) && !/^(o que|oque|quais|qual|quantas|quantos|quando|tenho algo|tem algo|mostra|mostre|mostrar|ver|listar|lista)\b/.test(t)) return criarTarefaBot(txt);
+  // Excluir
+  if ((m = t.match(/^(apagar|apaga|apague|excluir|exclui|exclua|deletar|deleta|delete|remover|remove|remova|tirar|tira|tire)\s+(a\s+|o\s+)?(tarefa\s+)?(de\s+)?(.+)$/))) {
+    const ach = acharTarefa(m[5]);
+    if (!ach.length) return botFala(`Não achei tarefa aberta parecida com "${esc(m[5])}".`);
+    if (ach.length > 1) return botFala(`Achei ${ach.length} tarefas parecidas. Escreva um pedaço maior do nome.`, listaTarefasBot(ach, ''));
+    return botFala(`Quer mesmo excluir <b>${esc(ach[0].titulo)}</b>? Isso não dá para desfazer.`, `<div><button class="lnk" data-bexcluir="${ach[0].id}">Sim, excluir</button></div>`);
   }
-  // Concluir
-  if ((m = t.match(/^(concluir|conclui|finalizar|terminar|terminei|fiz|marcar como (feita|concluida))\s+(a\s+)?(tarefa\s+)?(.+?)(\s+como (feita|concluida))?$/))) {
+  // Concluir ("a tarefa X ta feita")
+  if ((m = t.match(/^(a\s+|o\s+)?(tarefa\s+)?(.+?)\s+(esta|ta|ja esta|ja ta|foi)?\s*(feita|feito|concluida|concluido|pronta|pronto|finalizada|finalizado)$/)) && acharTarefa(m[3]).length) m = [0, 0, 0, 0, 0, m[3]];
+  else m = t.match(/^(concluir|conclui|conclua|finalizar|finaliza|finalize|terminar|termina|termine|terminei|fiz|acabei|ja fiz|feito|feita|marcar|marca|marque|da baixa em|dar baixa em)\s+(como\s+(feita|feito|concluida)\s+)?(a\s+|o\s+)?(tarefa\s+)?(de\s+)?(.+?)(\s+como\s+(feita|feito|concluida|concluido|pronta|pronto))?$/);
+  if (m && m.length > 7) m = [0, 0, 0, 0, 0, m[7]];
+  if (m) {
     const ach = acharTarefa(m[5]);
     if (!ach.length) return botFala(`Não achei tarefa aberta parecida com "${esc(m[5])}".`);
     if (ach.length > 1) return botFala('Achei mais de uma. Toque no ✓ da que você quer concluir:', listaTarefasBot(ach, ''));
@@ -1857,7 +1885,7 @@ async function botResponder(txt){
     return botFala(`Pronto, concluí <b>${esc(ach[0].titulo)}</b>.`);
   }
   // Mover
-  if ((m = t.match(/^(mover|mova|mudar|passar|colocar)\s+(a\s+)?(tarefa\s+)?(.+?)\s+(para|pra|em)\s+(.+)$/))) {
+  if ((m = t.match(/^(mover|mova|move|mudar|mude|muda|passar|passe|passa|colocar|coloque|coloca|jogar|jogue|joga|mandar|mande|manda|botar|bota|bote)\s+(a\s+|o\s+)?(tarefa\s+)?(.+?)\s+(para|pra|em|no|na|pro)\s+(a\s+|o\s+|coluna\s+)?(.+)$/))) { m[6] = m[7];
     const ach = acharTarefa(m[4]);
     if (!ach.length) return botFala(`Não achei tarefa aberta parecida com "${esc(m[4])}".`);
     if (ach.length > 1) return botFala(`Achei ${ach.length} tarefas parecidas. Escreva um pedaço maior do nome.`, listaTarefasBot(ach, ''));
@@ -1867,12 +1895,12 @@ async function botResponder(txt){
     return botFala(`Movi <b>${esc(ach[0].titulo)}</b> para <b>${esc(alvo.nome)}</b>.`);
   }
   // Buscar tarefa
-  if ((m = t.match(/^(buscar|procurar|achar|encontrar|pesquisar)\s+(a\s+)?(tarefas?\s+)?(sobre\s+|de\s+|com\s+)?(.+)$/)) && !/vaga|concurso/.test(t)) {
+  if ((m = t.match(/^(buscar|busca|busque|procurar|procura|procure|achar|acha|ache|encontrar|encontra|encontre|pesquisar|pesquisa|pesquise)\s+(a\s+)?(tarefas?\s+)?(sobre\s+|de\s+|com\s+)?(.+)$/)) && !/vaga|concurso/.test(t)) {
     const q = semAcento(m[5]), ach = S.tarefas.filter(x => semAcento([x.titulo, x.descricao, (x.etiquetas || []).join(' ')].join(' ')).includes(q));
     return botFala(`Encontrei ${ach.length} tarefa${ach.length === 1 ? '' : 's'} com "${esc(txt.trim().split(/\s+/).slice(-m[5].split(/\s+/).length).join(' ').replace(/[?!.]+$/, ''))}":`, listaTarefasBot(ach, 'Nenhuma.'));
   }
   // Consultas de tarefas
-  if (/tarefa|fazer|pendente|hoje|amanha|semana|atrasad|andamento|prazo/.test(t) && !/vaga|concurso|gast|saldo|financ/.test(t)) {
+  if (/tarefa|fazer|pendente|pendencia|hoje|amanha|semana|atrasad|andamento|prazo|afazer/.test(t) && !/vaga|concurso|gast|saldo|financ/.test(t)) {
     if (/atrasad|vencid/.test(t)) { const l = abertas.filter(x => x.prazo && x.prazo < hoje).sort((a, b) => a.prazo.localeCompare(b.prazo)); return botFala(l.length ? `Você tem ${l.length} tarefa${l.length === 1 ? '' : 's'} atrasada${l.length === 1 ? '' : 's'}:` : 'Nenhuma tarefa atrasada.', listaTarefasBot(l, '')); }
     if (/amanha/.test(t)) { const l = abertas.filter(x => x.prazo === dia(1)); return botFala(l.length ? `Para amanhã são ${l.length}:` : 'Nada marcado para amanhã.', listaTarefasBot(l, '')); }
     if (/semana/.test(t)) { const l = abertas.filter(x => x.prazo && x.prazo <= dia(7)).sort((a, b) => a.prazo.localeCompare(b.prazo)); return botFala(l.length ? `Até ${fmtData(dia(7))} são ${l.length} tarefas (incluindo atrasadas):` : 'Nada com prazo nos próximos 7 dias.', listaTarefasBot(l, '')); }
@@ -1882,7 +1910,7 @@ async function botResponder(txt){
     return botFala(`Você tem ${l.length} tarefa${l.length === 1 ? '' : 's'} em aberto. As mais urgentes:`, listaTarefasBot(l, 'Nenhuma tarefa em aberto.'));
   }
   // Finanças
-  if (/gast|saldo|financ|dinheiro|entrou|recebi|pagar|conta/.test(t) && !/^(abrir|ir|ver|mostrar)\b/.test(t)) {
+  if (/gast|saldo|financ|dinheiro|entrou|recebi|pagar|conta/.test(t) && !/^(abrir|abre|abra|ir|vai|va|ver|mostrar|mostra|mostre|leva|me leva|entrar|entra|acessar|acessa)\b/.test(t)) {
     const ini = hoje.slice(0, 7) + '-01', fim = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
     const { data } = await sb.from('lancamentos').select('tipo,valor,pago,categoria').gte('data', ini).lte('data', fim);
     const L = data || [], soma = f => L.filter(f).reduce((a, l) => a + Number(l.valor), 0);
@@ -1892,13 +1920,13 @@ async function botResponder(txt){
     return botFala(`Neste mês entrou <b>${brl(ent)}</b> e saiu <b>${brl(sai)}</b>, saldo de <b>${brl(ent - sai)}</b>.${ap ? ` Ainda falta pagar ${brl(ap)}.` : ''}${top ? ` O maior gasto é com ${esc(CATS.saida[top[0]] || top[0])} (${brl(top[1])}).` : ''}`, '<div><button class="lnk" data-bir="financas">Abrir Finanças</button></div>');
   }
   // Vagas e concursos
-  if (/concurso/.test(t) && !/^(abrir|ir|ver|mostrar)\b/.test(t)) {
+  if (/concurso/.test(t) && !/^(abrir|abre|abra|ir|vai|va|ver|mostrar|mostra|mostre|leva|me leva|entrar|entra|acessar|acessa)\b/.test(t)) {
     const { data } = await sb.from('concursos').select('orgao,uf,inscricoes_inicio,inscricoes_fim,situacao');
     const ab = (data || []).filter(c => c.situacao !== 'encerrado' && (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje));
     const fecham = ab.filter(c => c.inscricoes_fim && c.inscricoes_fim <= dia(7));
     return botFala(`${ab.length} concurso${ab.length === 1 ? '' : 's'} com inscrição aberta (${ab.filter(c => c.uf === 'DF').length} no DF, ${ab.filter(c => c.uf === 'GO').length} em GO).${fecham.length ? ` ${fecham.length} fecha${fecham.length === 1 ? '' : 'm'} nos próximos 7 dias.` : ''}`, '<div><button class="lnk" data-bconc="1">Abrir Concursos</button></div>');
   }
-  if (/vaga|emprego|curriculo|entrevista/.test(t) && !/^(abrir|ir|ver|mostrar)\b/.test(t)) {
+  if (/vaga|emprego|curriculo|entrevista/.test(t) && !/^(abrir|abre|abra|ir|vai|va|ver|mostrar|mostra|mostre|leva|me leva|entrar|entra|acessar|acessa)\b/.test(t)) {
     const { data } = await sb.from('vagas').select('status,setor');
     const L = data || [], novas = L.filter(v => v.status === 'nova');
     const ps = {}; novas.forEach(v => ps[v.setor || 'Outros'] = (ps[v.setor || 'Outros'] || 0) + 1);
@@ -1908,7 +1936,7 @@ async function botResponder(txt){
   // Navegar
   const d = DESTINOS.find(([re]) => re.test(t));
   if (d) { const nome = d[1](); return botFala(`Abri ${esc(nome)} para você.`); }
-  return botFala('Não entendi esse pedido. Tente algo como "o que tenho pra hoje?", "criar tarefa pagar internet amanhã" ou "abrir vagas". Escreva "ajuda" para ver tudo.');
+  return botFala(`Não entendi esse pedido. Quer que eu crie uma tarefa com esse texto?`, `<div class="bot-acoes"><button class="lnk" data-bcriar="${esc(txt)}">Criar tarefa "${esc(txt.length > 40 ? txt.slice(0, 40) + '…' : txt)}"</button></div><div class="bot-vazio">Você também pode pedir coisas como "o que tenho pra hoje?", "lembrar de pagar a internet amanhã", "concluir relatório" ou "abrir vagas". Escreva "ajuda" para ver tudo.</div>`);
 }
 document.getElementById('botForm').addEventListener('submit', e => {
   e.preventDefault(); const v = $('#botIn').value.trim(); if (!v) return;
@@ -1919,6 +1947,8 @@ document.getElementById('botLimpar').onclick = () => { BOT.msgs = []; renderBot(
 document.getElementById('icBox').addEventListener('click', async e => {
   const sg = e.target.closest('[data-sug]'); if (sg) { $('#botIn').value = sg.dataset.sug; return $('#botForm').requestSubmit(); }
   const f = e.target.closest('[data-bfeito]'); if (f) { const t = S.tarefas.find(x => x.id === f.dataset.bfeito); await moverTarefa(f.dataset.bfeito, 'concluido'); renderInicio(); f.closest('.bot-t').classList.add('feita'); return botFala(`Concluí <b>${esc(t?.titulo || '')}</b>.`); }
+  const cr = e.target.closest('[data-bcriar]'); if (cr) { cr.disabled = true; return criarTarefaBot(cr.dataset.bcriar); }
+  const ex = e.target.closest('[data-bexcluir]'); if (ex) { const tt = S.tarefas.find(x => x.id === ex.dataset.bexcluir); ex.disabled = true; await excluirTarefa(ex.dataset.bexcluir); return botFala(`Excluí <b>${esc(tt?.titulo || 'a tarefa')}</b>.`); }
   const ab = e.target.closest('[data-babrir]'); if (ab) return abrirTarefa(S.tarefas.find(x => x.id === ab.dataset.babrir));
   const ir = e.target.closest('[data-bir]'); if (ir) { e.stopPropagation(); return trocarAba(ir.dataset.bir); }
   const cc = e.target.closest('[data-bconc]'); if (cc) { trocarAba('vagas'); setTimeout(() => document.querySelector('[data-vm="concursos"]')?.click(), 50); }
@@ -1926,16 +1956,37 @@ document.getElementById('icBox').addEventListener('click', async e => {
 
 // Tarefa rápida: "texto hoje|amanhã|dd/mm !alta|!baixa #etiqueta"
 function interpretarRapida(txt){
-  let t = ' ' + txt + ' ', prazo = null, prioridade = 'media', etiquetas = [];
+  let t = ' ' + txt + ' ', prazo = null, prioridade = 'media', etiquetas = [], hora = null;
+  const hm = t.match(/\s(?:(?:a|à|as|às|ate|até|depois das|antes das|pelas|lá pelas|umas)\s+)?(\d{1,2})(?:(?::|h)(\d{2})|\s*(?:h|hs|hrs|horas)\b)(?:\s*(?:da|de)\s+(manh[ãa]|tarde|noite|madrugada))?/i)
+          || t.match(/\s(?:a|à|as|às|ate|até|pelas)\s+(\d{1,2})(?:\s+(?:da|de)\s+(manh[ãa]|tarde|noite|madrugada))()?/i);
+  if (hm) {
+    let h = +hm[1], mi = hm[2] && /^\d{2}$/.test(hm[2]) ? +hm[2] : 0;
+    const per = semAcento(hm[3] || (hm[2] && !/^\d/.test(hm[2]) ? hm[2] : '') || '');
+    if ((per === 'tarde' || per === 'noite') && h < 12) h += 12;
+    if (h <= 23 && mi <= 59) { hora = `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`; t = t.replace(hm[0], ' '); }
+  }
   const hoje = new Date(); hoje.setHours(12);
   const dia = n => { const d = new Date(hoje); d.setDate(d.getDate() + n); return isoLocal(d); };
-  if (/\shoje\s/i.test(t)) { prazo = dia(0); t = t.replace(/\shoje\s/i, ' '); }
-  else if (/\samanh[ãa]\s/i.test(t)) { prazo = dia(1); t = t.replace(/\samanh[ãa]\s/i, ' '); }
+  let w;
+  if (/\s(para |pra )?depois de amanh[ãa]\s/i.test(t)) { prazo = dia(2); t = t.replace(/\s(para |pra )?depois de amanh[ãa]\s/i, ' '); }
+  else if ((w = t.match(/\s(at[ée] |para |pra |na |no |nessa |nesta |essa |esta |pr[óo]xima |pr[óo]ximo )*(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(-feira| feira)?\s/i))) {
+    const idx = ['domingo','segunda','terca','quarta','quinta','sexta','sabado'].indexOf(semAcento(w[2]));
+    let n = (idx - hoje.getDay() + 7) % 7; if (n === 0) n = 7; prazo = dia(n); t = t.replace(w[0], ' ');
+  }
+  else if ((w = t.match(/\s(at[ée] |para |pra |no )?dia (\d{1,2})\s/i))) {
+    const d = new Date(hoje); const n = +w[2]; if (n < hoje.getDate()) d.setMonth(d.getMonth() + 1); d.setDate(n); prazo = isoLocal(d); t = t.replace(w[0], ' ');
+  }
+  if (prazo) {}
+  else if (/\s(para |pra |at[ée] )?hoje\s/i.test(t)) { prazo = dia(0); t = t.replace(/\s(para |pra |at[ée] )?hoje\s/i, ' '); }
+  else if (/\s(para |pra |at[ée] )?amanh[ãa]\s/i.test(t)) { prazo = dia(1); t = t.replace(/\s(para |pra |at[ée] )?amanh[ãa]\s/i, ' '); }
   const m = t.match(/\s(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s/);
-  if (m) { const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : hoje.getFullYear(); prazo = `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; t = t.replace(m[0], ' '); }
+  if (m && !prazo) { const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : hoje.getFullYear(); prazo = `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; t = t.replace(m[0], ' '); }
   const p = t.match(/\s!(alta|m[ée]dia|baixa)\s/i); if (p) { prioridade = p[1].toLowerCase().startsWith('m') ? 'media' : p[1].toLowerCase(); t = t.replace(p[0], ' '); }
+  const u = t.match(/\s(é |e )?(urgente|importante|prioridade alta|com prioridade alta)\s/i); if (u) { prioridade = 'alta'; t = t.replace(u[0], ' '); }
   t = t.replace(/\s#([\wÀ-ú-]+)/g, (_, g) => { etiquetas.push(g); return ' '; });
-  return { titulo: t.trim().replace(/\s+/g, ' '), prazo, prioridade, etiquetas };
+  if (hora && !prazo) { const agora = new Date(); prazo = (hora > agora.toTimeString().slice(0, 5)) ? dia(0) : dia(1); }
+  const titulo = t.trim().replace(/\s+/g, ' ').replace(/\s+(e|,)$/, '');
+  return hora ? { titulo, prazo, prioridade, etiquetas, hora } : { titulo, prazo, prioridade, etiquetas };
 }
 $('#hQuick').addEventListener('submit', async e => {
   e.preventDefault();
@@ -3363,6 +3414,11 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.4', data:'29/11/2026', titulo:'Assistente entende melhor', itens:[
+    'Pode escrever do seu jeito: "tenho que mandar um email pro chefe hoje às 21h" ou "me lembra de ligar pro dentista sexta às 10h" já viram tarefa.',
+    'Tarefas agora podem ter horário, que aparece no quadro e dá para mudar na tarefa.',
+    'O assistente também conclui ("a tarefa X tá pronta"), move e exclui tarefas, e quando não entende oferece criar a tarefa com o que você escreveu.',
+  ]},
   { versao:'3.3', data:'29/11/2026', titulo:'Início mais limpo', itens:[
     'O Início ficou só com "Olá" e o campo para escrever o que você precisa. A conversa aparece quando você manda a primeira mensagem.',
   ]},
