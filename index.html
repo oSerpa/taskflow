@@ -785,7 +785,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .hstat:hover{border-color:var(--line-2)}
 .hstat span{font-size:12.5px;color:var(--muted)}.hstat b{font-size:26px;font-weight:650;letter-spacing:-.02em}.hstat b.pos{color:var(--done)}.hstat b.neg{color:var(--danger)}
 .hstat small{font-size:12px;color:var(--muted)}
-.hf-res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.hf-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}.hf-guardar{cursor:pointer}.hf-guardar b{color:var(--paused)}
 .hf-res div{display:flex;flex-direction:column}.hf-res span{font-size:12px;color:var(--muted)}.hf-res b{font-size:16px}.hf-res .pos{color:var(--done)}.hf-res .neg{color:var(--danger)}
 .hf-graf{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 .hf-rosca{display:flex;align-items:center;gap:14px}
@@ -819,6 +819,15 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .bot-sug{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.bot-sug .chip{flex:none;white-space:nowrap;padding:0 12px;color:inherit;font:inherit;font-size:13px}
 .bot-form{display:flex;gap:8px}.bot-form .input{flex:1;min-width:0}.bot-form .btn{padding:0 12px}
 #viewInicio .home>*{min-width:0}.bot-msgs,.bot-sug{max-width:100%}.bb{overflow-wrap:anywhere}
+.fin-card small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ga-row{display:grid;grid-template-columns:76px 1fr auto auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+.ga-row:first-child{border-top:0}
+.ga-data{display:flex;flex-direction:column}.ga-data b{font-size:14px}.ga-data span{font-size:11.5px;color:var(--muted)}
+.ga-row.perto .ga-data span{color:var(--paused);font-weight:500}.ga-row.atras .ga-data span{color:var(--danger);font-weight:600}
+.ga-info{min-width:0}.ga-info .desc{font-weight:500;overflow:hidden;text-overflow:ellipsis}.ga-info .cat{font-size:12px;color:var(--muted)}
+.ga-val{font-weight:600}
+.ga-bt{display:flex;gap:6px}.ga-bt .btn{height:30px;padding:0 10px;font-size:12.5px}
+@media (max-width:700px){.ga-row{grid-template-columns:64px 1fr auto}.ga-bt{grid-column:2 / span 2;justify-content:flex-start}#finNav{overflow-x:auto}#finNav button{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -982,6 +991,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <button type="button" data-fv="clientes">Clientes</button>
       <button type="button" data-fv="revenda">Revenda</button>
       <button type="button" data-fv="invest">Investimentos</button>
+      <button type="button" data-fv="agenda">Gastos agendados</button>
     </div>
     <div id="fvGeral">
     <div class="fin-cards">
@@ -1031,6 +1041,24 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       </section>
     </div>
 
+    <div id="fvAgenda" class="hidden">
+      <div class="fin-cards">
+        <div class="fin-card"><span>Guardar este mês</span><b class="mono neg" id="gaMes">R$ 0,00</b><small id="gaMesSub"></small></div>
+        <div class="fin-card"><span>Próximos 30 dias</span><b class="mono" id="ga30">R$ 0,00</b><small id="ga30Sub"></small></div>
+        <div class="fin-card"><span>Próximos 3 meses</span><b class="mono" id="ga90">R$ 0,00</b><small id="ga90Sub"></small></div>
+        <div class="fin-card"><span>Guardar por semana</span><b class="mono" id="gaSem">R$ 0,00</b><small>para cobrir os próximos 30 dias</small></div>
+      </div>
+      <div class="fin-grid">
+        <section class="panel">
+          <div class="panel-h"><h3>O que vem por aí</h3><span class="sp"></span><button class="btn primary" id="gaNovo">+ Agendar gasto</button></div>
+          <div id="gaLista"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h3>Quanto guardar por mês</h3></div>
+          <div id="gaMeses" style="padding:6px 16px 16px"></div>
+        </section>
+      </div>
+    </div>
     <div id="fvInvest" class="hidden">
       <div class="fin-cards">
         <div class="fin-card"><span>Total aplicado</span><b class="mono" id="iApl">R$ 0,00</b></div>
@@ -1702,12 +1730,17 @@ async function renderInicio(){
   // Finanças: últimos 6 meses
   const ini6 = new Date(); ini6.setDate(1); ini6.setMonth(ini6.getMonth() - 5);
   const fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
-  const [fin, vag, conc] = await Promise.all([
+  const [fin, vag, conc, agd] = await Promise.all([
     sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(ini6)).lte('data', fimMes),
     sb.from('vagas').select('id,status,encontrada_em').eq('status', 'nova'),
-    sb.from('concursos').select('id,situacao,inscricoes_inicio,inscricoes_fim')
+    sb.from('concursos').select('id,situacao,inscricoes_inicio,inscricoes_fim'),
+    sb.from('gastos_agendados').select('*')
   ]);
   renderFinHome(fin.data || [], hoje);
+  { const fimM = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)), d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
+    const gs = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimM).map(() => Number(g.valor)));
+    const tot = gs.reduce((a, v) => a + v, 0);
+    if (tot) $('#hFin .hf-res')?.insertAdjacentHTML('beforeend', `<div class="hf-guardar" data-ir-ga="1"><span>Guardar este mês</span><b>${brl(tot)}</b></div>`); }
   const VN = vag.data || [];
   const desdeOntem = VN.filter(v => v.encontrada_em >= new Date(Date.now() - 864e5).toISOString()).length;
   const CA = (conc.data || []).filter(c => (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje) && c.situacao !== 'encerrado').length;
@@ -1756,6 +1789,7 @@ async function renderCadastrosHome(){
     <span class="cad-info"><small>Cadastro em ${quando(p.criado_em)}</small><small>Último acesso: ${quando(p.ultimo_acesso)}</small>${p.agenda ? `<small class="ped-st ${p.agenda}">${ag[p.agenda]}</small>` : ''}</span></div>`).join('');
 }
 document.getElementById('viewInicio').addEventListener('click', async e => {
+  if (e.target.closest('[data-ir-ga]')) { trocarAba('financas'); return setTimeout(() => document.querySelector('[data-fv="agenda"]')?.click(), 60); }
   const ir = e.target.closest('[data-ir]'); if (ir) return trocarAba(ir.dataset.ir);
   const f = e.target.closest('[data-feito]'); if (f) { await moverTarefa(f.dataset.feito, 'concluido'); toast('Tarefa concluída'); return renderInicio(); }
   const t = e.target.closest('[data-abrir-t]'); if (t) return abrirTarefa(S.tarefas.find(x => x.id === t.dataset.abrirT));
@@ -2222,7 +2256,7 @@ async function salvarPerfil(dados){
   return true;
 }
 
-const TABELAS_EXTRAS = ['quadros','clientes','produtos','investimentos','estudos','vagas','habitos','orcamentos'];
+const TABELAS_EXTRAS = ['quadros','clientes','produtos','investimentos','estudos','vagas','habitos','orcamentos','gastos_agendados','concursos'];
 async function backupExtras(){
   const r = await Promise.all(TABELAS_EXTRAS.map(t => sb.from(t).select('*')));
   return Object.fromEntries(TABELAS_EXTRAS.map((t, i) => [t, r[i].data || []]));
@@ -2402,8 +2436,96 @@ document.getElementById('finNav').addEventListener('click', e => {
   const b = e.target.closest('[data-fv]'); if (!b) return;
   FX.aba = b.dataset.fv;
   document.querySelectorAll('#finNav button').forEach(x => x.classList.toggle('on', x === b));
-  ['geral','clientes','revenda','invest'].forEach(k => $('#fv' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== FX.aba));
+  if (FX.aba === 'agenda') carregarAgendados();
+  ['geral','clientes','revenda','invest','agenda'].forEach(k => $('#fv' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== FX.aba));
 });
+// ===== Gastos agendados: o que precisa guardar =====
+const GA = { lista:[] };
+async function carregarAgendados(){
+  const { data, error } = await sb.from('gastos_agendados').select('*').order('data');
+  if (error) { $('#gaLista').innerHTML = '<div class="ag-empty" style="padding:16px">Não foi possível carregar.</div>'; return; }
+  GA.lista = data || []; renderAgendados();
+}
+// Todas as datas de um gasto (recorrente ou não) entre ini e fim, sem as já pagas
+function ocorrencias(g, ini, fim){
+  const r = [], pagos = new Set(g.pagos || []), ate = g.ate || '9999-12-31';
+  const [y, m, d] = g.data.split('-').map(Number);
+  const em = (yy, mm) => { const ult = new Date(yy, mm + 1, 0).getDate(); return isoLocal(new Date(yy, mm, Math.min(d, ult), 12)); };
+  if (g.recorrencia === 'nenhuma') { if (g.data >= ini && g.data <= fim && !pagos.has(g.data)) r.push(g.data); return r; }
+  const passo = g.recorrencia === 'anual' ? 12 : 1;
+  for (let i = 0; i < 400; i += passo) {
+    const dt = em(y, m - 1 + i);
+    if (dt > fim || dt > ate) break;
+    if (dt >= ini && !pagos.has(dt)) r.push(dt);
+  }
+  return r;
+}
+function renderAgendados(){
+  const hoje = hojeISO(), dia = n => { const x = new Date(); x.setHours(12); x.setDate(x.getDate() + n); return isoLocal(x); };
+  const fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
+  // Atrasados contam: tudo que não foi pago desde 60 dias atrás
+  const desde = dia(-60);
+  const itens = []; GA.lista.forEach(g => ocorrencias(g, desde, dia(366)).forEach(dt => itens.push({ g, dt })));
+  itens.sort((a, b) => a.dt.localeCompare(b.dt));
+  const soma = arr => arr.reduce((a, x) => a + Number(x.g.valor), 0);
+  const mes = itens.filter(x => x.dt <= fimMes), d30 = itens.filter(x => x.dt <= dia(30)), d90 = itens.filter(x => x.dt <= dia(90));
+  const atras = itens.filter(x => x.dt < hoje);
+  $('#gaMes').textContent = brl(soma(mes)); $('#gaMes').classList.toggle('neg', soma(mes) > 0); $('#gaMesSub').textContent = `${mes.length} gasto${mes.length === 1 ? '' : 's'} até ${fmtData(fimMes)}` + (atras.length ? ` · ${atras.length} atrasado${atras.length === 1 ? '' : 's'}` : '');
+  $('#ga30').textContent = brl(soma(d30)); $('#ga30Sub').textContent = `${d30.length} gasto${d30.length === 1 ? '' : 's'}`;
+  $('#ga90').textContent = brl(soma(d90)); $('#ga90Sub').textContent = `${d90.length} gasto${d90.length === 1 ? '' : 's'}`;
+  $('#gaSem').textContent = brl(soma(d30) / (30 / 7));
+  const rec = { nenhuma:'', mensal:'todo mês', anual:'todo ano' };
+  const dias = dt => Math.round((new Date(dt + 'T12:00') - new Date(hoje + 'T12:00')) / 864e5);
+  const lista = itens.filter(x => x.dt <= dia(90));
+  $('#gaLista').innerHTML = lista.length ? lista.map(({ g, dt }) => { const n = dias(dt), sem = Math.max(1, Math.ceil(n / 7));
+    return `<div class="ga-row ${n < 0 ? 'atras' : n <= 7 ? 'perto' : ''}">
+      <div class="ga-data"><b>${fmtData(dt)}</b><span>${n < 0 ? `atrasado ${-n} dia${n === -1 ? '' : 's'}` : n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `em ${n} dias`}</span></div>
+      <div class="ga-info"><div class="desc">${esc(g.descricao)}</div><div class="cat">${esc(CATS.saida[g.categoria] || 'Outros')}${rec[g.recorrencia] ? ' · ' + rec[g.recorrencia] : ''}${n > 7 ? ` · guarde ${brl(g.valor / sem)} por semana` : ''}</div></div>
+      <div class="ga-val mono">${brl(g.valor)}</div>
+      <div class="ga-bt"><button class="btn" data-gapagar="${g.id}" data-dt="${dt}">Paguei</button><button class="btn ghost" data-gaedit="${g.id}" aria-label="Editar">Editar</button></div>
+    </div>`; }).join('')
+    : '<div class="ag-empty" style="padding:16px">Nenhum gasto agendado nos próximos 3 meses. Use "+ Agendar gasto" para planejar contas, parcelas, IPVA, presentes, viagens.</div>';
+  // Por mês (próximos 6)
+  const meses = []; for (let i = 0; i < 6; i++) { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() + i); meses.push(isoLocal(x).slice(0, 7)); }
+  const tot = meses.map(m => ({ m, v: soma(itens.filter(x => x.dt.slice(0, 7) === m || (m === meses[0] && x.dt < m + '-01'))) }));
+  const max = Math.max(1, ...tot.map(x => x.v));
+  $('#gaMeses').innerHTML = tot.map(({ m, v }) => { const nm = new Date(m + '-15').toLocaleDateString('pt-BR', { month:'long', year:'numeric' });
+    return `<div class="cat-row"><div class="l"><span>${nm.charAt(0).toUpperCase() + nm.slice(1)}</span><b class="mono">${brl(v)}</b></div><div class="bar"><i style="width:${v / max * 100}%"></i></div></div>`; }).join('')
+    + '<div class="meta" style="margin-top:8px">O mês atual inclui os gastos atrasados que ainda não foram pagos.</div>';
+}
+function abrirAgendado(g){
+  formModal({ titulo: g ? 'Editar gasto agendado' : 'Agendar gasto', textoSalvar: g ? 'Salvar' : 'Agendar',
+    campos: [
+      { id:'descricao', label:'O que é', value:g?.descricao || '', required:true, max:120 },
+      { id:'valor', label:'Valor', type:'money', value:g?.valor ?? '', required:true, half:true },
+      { id:'data', label:'Data do pagamento', type:'date', value:g?.data || hojeISO(), required:true, half:true },
+      { id:'categoria', label:'Categoria', type:'select', value:g?.categoria || 'contas', options:Object.entries(CATS.saida), half:true },
+      { id:'recorrencia', label:'Repete', type:'select', value:g?.recorrencia || 'nenhuma', options:[['nenhuma','Não repete'],['mensal','Todo mês'],['anual','Todo ano']], half:true },
+      { id:'ate', label:'Repete até (opcional)', type:'date', value:g?.ate || '' }
+    ],
+    salvar: async v => {
+      if (!v.valor) { toast('Informe o valor'); return false; }
+      const campos = { descricao:v.descricao, valor:v.valor, data:v.data, categoria:v.categoria, recorrencia:v.recorrencia, ate: v.recorrencia !== 'nenhuma' && v.ate ? v.ate : null };
+      const { error } = g ? await sb.from('gastos_agendados').update(campos).eq('id', g.id) : await sb.from('gastos_agendados').insert(campos);
+      if (error) { toast('Não foi possível salvar'); return false; }
+      toast(g ? 'Gasto atualizado' : 'Gasto agendado'); carregarAgendados();
+    },
+    excluir: g ? async () => { const { error } = await sb.from('gastos_agendados').delete().eq('id', g.id); if (error) { toast('Não foi possível excluir'); return false; } toast('Gasto removido'); carregarAgendados(); } : null
+  });
+}
+$('#gaNovo').onclick = () => abrirAgendado(null);
+$('#gaLista').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-gaedit]'); if (ed) return abrirAgendado(GA.lista.find(x => x.id === ed.dataset.gaedit));
+  const pg = e.target.closest('[data-gapagar]'); if (!pg) return;
+  const g = GA.lista.find(x => x.id === pg.dataset.gapagar), dt = pg.dataset.dt; if (!g) return;
+  pg.disabled = true;
+  const { error } = await sb.from('lancamentos').insert({ tipo:'saida', descricao:g.descricao, valor:g.valor, categoria:g.categoria, data:hojeISO(), pago:true });
+  if (error) { pg.disabled = false; return toast('Não foi possível registrar o pagamento'); }
+  if (g.recorrencia === 'nenhuma') await sb.from('gastos_agendados').delete().eq('id', g.id);
+  else await sb.from('gastos_agendados').update({ pagos: [...(g.pagos || []), dt] }).eq('id', g.id);
+  toast('Pagamento lançado em Finanças'); carregarFin(); carregarAgendados();
+});
+
 function noMes(d){ return d && d.slice(0,7) === isoLocal(F.mes).slice(0,7); }
 function renderFinExtras(){
   // Clientes
@@ -3245,6 +3367,11 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.1', data:'29/11/2026', titulo:'Gastos agendados', itens:[
+    'Em Finanças, a nova aba Gastos agendados guarda as contas e despesas que ainda vão chegar, com data e valor, e que podem repetir todo mês ou todo ano.',
+    'Ela mostra quanto guardar neste mês, nos próximos 30 dias e 3 meses, quanto separar por semana e o total de cada mês.',
+    'Ao tocar em "Paguei", o gasto vira uma saída nos lançamentos.',
+  ]},
   { versao:'3.0', data:'29/11/2026', titulo:'Assistente no Início', itens:[
     'Novo assistente no Início: escreva o que precisa, como "o que tenho pra hoje?" ou "criar tarefa pagar internet amanhã".',
     'Ele mostra, cria, conclui e move tarefas, resume finanças, vagas e concursos e abre qualquer parte do app.',
