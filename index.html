@@ -828,19 +828,22 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .rod-it .btn{height:28px;width:28px;padding:0;justify-content:center}
 .rod-prev{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:14px;padding:6px 4px;gap:2px}
 .rod-prev span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}.rod-prev .ti{width:20px;height:20px}
+.rail-btn,.rail-fundo{display:none}
 @media (max-width:700px){
-  [data-menu="vertical"] body{padding-bottom:0;padding-left:72px}
-  [data-menu="vertical"] .sheet-grid{grid-template-columns:repeat(3,1fr)}
-  [data-menu="vertical"] #appView{overflow-x:clip}
-  [data-menu="vertical"] .hf-rosca{flex-wrap:wrap;justify-content:center}
-  [data-menu="vertical"] .hf-leg{min-width:0;flex:1 1 180px}
-  [data-menu="vertical"] .bnav{top:0;bottom:0;right:auto;width:72px;grid-template-columns:1fr !important;grid-auto-rows:min-content;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 4px calc(10px + env(safe-area-inset-bottom))}
+  [data-menu="vertical"] body{padding-bottom:0}
+  [data-menu="vertical"] .rail-btn{display:grid;place-items:center;width:38px;height:38px;margin-left:-6px;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
+  [data-menu="vertical"] .rail-btn:active{background:var(--surface-2)}
+  [data-menu="vertical"] .bnav{top:0;bottom:0;right:auto;width:84px;z-index:60;grid-template-columns:1fr !important;grid-auto-rows:min-content;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);background:var(--surface);backdrop-filter:none;padding:calc(12px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .22s ease;box-shadow:none}
+  [data-menu="vertical"] body.rail-aberto .bnav{transform:none;box-shadow:12px 0 40px -12px rgba(0,0,0,.35)}
   [data-menu="vertical"] .bnav button{padding:9px 0}
   [data-menu="vertical"] .bnav button[data-bn="mais"]{margin-top:6px}
+  [data-menu="vertical"] .bnav .rail-fechar{display:grid;place-items:center;height:38px;margin-bottom:6px;color:var(--ink)}
+  [data-menu="vertical"] body.rail-aberto .rail-fundo{display:block;position:fixed;inset:0;z-index:59;background:rgba(5,5,10,.45);backdrop-filter:blur(2px)}
   [data-menu="vertical"] .fab{bottom:calc(18px + env(safe-area-inset-bottom))}
   [data-menu="vertical"] .sheet{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-  [data-menu="vertical"] .sheet-ov{left:72px}
+  [data-menu="vertical"] .sheet-ov{z-index:61}
 }
+.bnav .rail-fechar{display:none}
 </style>
 </head>
 <body>
@@ -903,6 +906,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 <!-- App -->
 <section id="appView" class="hidden">
   <header class="top"><div class="top-in">
+    <button class="rail-btn" id="railBtn" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span><span>Taskflow</span><span class="team-name" id="teamName"></span></div>
     <nav class="tabs">
       <button class="tab on" data-tab="inicio"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
@@ -3281,7 +3285,7 @@ function rodapeAtual(){
 function renderRodape(){
   const sel = rodapeAtual(), resto = PAGINAS_NAV.filter(id => !sel.includes(id));
   $('#bnav').style.gridTemplateColumns = `repeat(${sel.length + 1},1fr)`;
-  $('#bnav').innerHTML = sel.map(id => `<button data-bn="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join('') + `<button data-bn="mais">${ICONE_MAIS}<span>Mais</span></button>`;
+  $('#bnav').innerHTML = `<button class="rail-fechar" data-rail="fechar" aria-label="Fechar menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` + sel.map(id => `<button data-bn="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join('') + `<button data-bn="mais">${ICONE_MAIS}<span>Mais</span></button>`;
   const grid = $('#maisOv .sheet-grid');
   grid.querySelectorAll('[data-ir2]').forEach(b => { if (PAGINAS_NAV.includes(b.dataset.ir2)) b.remove(); });
   grid.insertAdjacentHTML('afterbegin', resto.map(id => `<button data-ir2="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join(''));
@@ -3291,8 +3295,14 @@ function renderRodape(){
 }
 renderRodape();
 const fecharMais = () => $('#maisOv').classList.add('hidden');
-$('#bnav').addEventListener('click', e => { const b = e.target.closest('[data-bn]'); if (!b) return;
-  if (b.dataset.bn === 'mais') $('#maisOv').classList.toggle('hidden'); else { fecharMais(); trocarAba(b.dataset.bn); } });
+document.body.insertAdjacentHTML('beforeend', '<div class="rail-fundo" id="railFundo"></div>');
+const fecharRail = () => document.body.classList.remove('rail-aberto');
+$('#railBtn').onclick = () => document.body.classList.toggle('rail-aberto');
+$('#railFundo').onclick = fecharRail;
+$('#bnav').addEventListener('click', e => {
+  if (e.target.closest('[data-rail]')) return fecharRail();
+  const b = e.target.closest('[data-bn]'); if (!b) return;
+  if (b.dataset.bn === 'mais') { fecharRail(); $('#maisOv').classList.toggle('hidden'); } else { fecharMais(); fecharRail(); trocarAba(b.dataset.bn); } });
 $('#maisOv').addEventListener('click', e => {
   if (e.target.id === 'maisOv') return fecharMais();
   const b = e.target.closest('[data-ir2]'); if (!b) return; fecharMais();
@@ -3303,6 +3313,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.8', data:'29/11/2026', titulo:'Menu vertical recolhido', itens:[
+    'No celular, com o menu vertical, a barra lateral fica escondida. O botão de três linhas no topo abre e fecha a barra.',
+  ]},
   { versao:'3.7', data:'29/11/2026', titulo:'Menu vertical no celular', itens:[
     'Com o menu vertical escolhido em Personalização, o celular passa a mostrar as páginas numa barra na lateral esquerda, em vez do rodapé.',
   ]},
