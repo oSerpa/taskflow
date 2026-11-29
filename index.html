@@ -828,6 +828,19 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .rod-it .btn{height:28px;width:28px;padding:0;justify-content:center}
 .rod-prev{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:14px;padding:6px 4px;gap:2px}
 .rod-prev span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}.rod-prev .ti{width:20px;height:20px}
+@media (max-width:700px){
+  [data-menu="vertical"] body{padding-bottom:0;padding-left:72px}
+  [data-menu="vertical"] .sheet-grid{grid-template-columns:repeat(3,1fr)}
+  [data-menu="vertical"] #appView{overflow-x:clip}
+  [data-menu="vertical"] .hf-rosca{flex-wrap:wrap;justify-content:center}
+  [data-menu="vertical"] .hf-leg{min-width:0;flex:1 1 180px}
+  [data-menu="vertical"] .bnav{top:0;bottom:0;right:auto;width:72px;grid-template-columns:1fr !important;grid-auto-rows:min-content;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 4px calc(10px + env(safe-area-inset-bottom))}
+  [data-menu="vertical"] .bnav button{padding:9px 0}
+  [data-menu="vertical"] .bnav button[data-bn="mais"]{margin-top:6px}
+  [data-menu="vertical"] .fab{bottom:calc(18px + env(safe-area-inset-bottom))}
+  [data-menu="vertical"] .sheet{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  [data-menu="vertical"] .sheet-ov{left:72px}
+}
 </style>
 </head>
 <body>
@@ -3290,6 +3303,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.7', data:'29/11/2026', titulo:'Menu vertical no celular', itens:[
+    'Com o menu vertical escolhido em Personalização, o celular passa a mostrar as páginas numa barra na lateral esquerda, em vez do rodapé.',
+  ]},
   { versao:'3.6', data:'29/11/2026', titulo:'Rodapé do seu jeito', itens:[
     'No celular, você escolhe quais páginas ficam na barra de baixo (até 4) e em que ordem, em Configurações > Personalização > Rodapé do celular. As outras ficam no botão Mais.',
   ]},
