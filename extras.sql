@@ -50,3 +50,6 @@ alter table public.perfis add column if not exists foto text check (foto is null
 
 -- 29/11/2026: horário opcional da tarefa
 alter table public.tarefas add column if not exists hora time;
+
+-- 29/11/2026: vagas e concursos compartilhados (busca do admin replicada para cada perfil com preferencias.vagas_auto != false)
+-- funções recebe_busca, replicar_vaga, replicar_concurso, copiar_busca_para(alvo), busca_novo_perfil; triggers replicar_vaga, replicar_concurso (after insert/update, só quando auth.uid() é nulo), busca_novo_perfil (after insert em perfis)

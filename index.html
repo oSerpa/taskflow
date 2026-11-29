@@ -2941,10 +2941,32 @@ function atualizarSubVagas(){
   const fmt = d => new Date(d).toLocaleString('pt-BR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
   const ult = V.ultima?.executada_em || V.lista[0]?.encontrada_em;
   const hs = horasVagas().map(h => h + 'h').join(', ');
+  if (!AG.admin) { $('#vagHorarios').lastChild.textContent = 'Busca automática'; $('#vagSub').textContent = PREF.vagas_auto === false ? 'Busca automática desligada' : 'Busca automática ligada · vagas e concursos chegam sozinhos ao longo do dia'; return; }
   $('#vagSub').textContent = (ult ? `Última busca: ${fmt(ult)}${V.ultima ? ` (${V.ultima.novas} nova${V.ultima.novas === 1 ? '' : 's'})` : ''}` : 'A busca ainda não rodou')
     + (hs ? ` · busca automática às ${hs}` : ' · busca automática desligada') + (PREF.vagas_agora && (!V.ultima || PREF.vagas_agora > V.ultima.executada_em) ? ' · busca extra pedida' : '');
 }
+function abrirBuscaUsuario(){
+  const lig = PREF.vagas_auto !== false;
+  $('#modalRoot').innerHTML = `<div class="overlay" id="ov"><form class="modal" id="hvForm" style="max-width:460px">
+    <div class="modal-h"><h3>Busca automática</h3></div>
+    <div class="modal-b">
+      <div class="hsub">O app procura vagas de emprego, estágio e jovem aprendiz no DF e região, além de concursos do DF e de Goiás, várias vezes por dia. As novas aparecem aqui sozinhas.</div>
+      <label style="display:flex;align-items:center;gap:10px;font-size:14px;margin-top:6px"><input type="checkbox" id="hvAuto" ${lig ? 'checked' : ''}> Receber vagas e concursos da busca automática</label>
+    </div>
+    <div class="modal-f"><span class="sp"></span><button type="button" class="btn" id="hvCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
+  </form></div>`;
+  $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') fecharModal(); });
+  $('#hvCancel').onclick = fecharModal;
+  $('#hvForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const novo = $('#hvAuto').checked;
+    mudarPref({ vagas_auto: novo }); fecharModal(); atualizarSubVagas();
+    if (novo && !lig) { await sb.rpc('copiar_busca_para', { alvo: S.eu.id }); if (typeof carregarVagas === 'function') carregarVagas(); }
+    toast(novo ? 'Busca automática ligada' : 'Busca automática desligada');
+  });
+}
 $('#vagHorarios').onclick = () => {
+  if (!AG.admin) return abrirBuscaUsuario();
   const sel = new Set(horasVagas());
   const horas = []; for (let h = 5; h <= 23; h++) horas.push(h);
   $('#modalRoot').innerHTML = `<div class="overlay" id="ov"><form class="modal" id="hvForm">
@@ -3342,6 +3364,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.3', data:'29/11/2026', titulo:'Vagas para todo mundo', itens:[
+    'Agora todas as contas recebem as vagas e os concursos da busca automática. Cada pessoa marca, descarta e exclui as próprias vagas sem afetar as dos outros.',
+    'Quem não quiser receber pode desligar em Vagas, no botão de horários.',
+  ]},
   { versao:'4.2', data:'29/11/2026', titulo:'Só menu lateral', itens:[
     'O menu agora é sempre lateral, no computador e no celular. No celular, ele abre pelo botão de três linhas no topo.',
     'Em Personalização, "Ordem das páginas" define a ordem do menu lateral.',
