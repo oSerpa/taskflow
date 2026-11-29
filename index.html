@@ -836,7 +836,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   [data-menu="vertical"] .bnav{top:0;bottom:0;right:auto;width:84px;overflow-y:auto;overscroll-behavior:contain;z-index:60;grid-template-columns:1fr !important;grid-auto-rows:min-content;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);background:var(--surface);backdrop-filter:none;padding:calc(12px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .22s ease;box-shadow:none}
   [data-menu="vertical"] body.rail-aberto .bnav{transform:none;box-shadow:12px 0 40px -12px rgba(0,0,0,.35)}
   [data-menu="vertical"] .bnav button{padding:9px 0}
-  [data-menu="vertical"] .bnav button[data-bn="mais"]{margin-top:6px}
+  [data-menu="vertical"] .bnav .rail-sep{display:block;height:1px;background:var(--line);margin:6px 10px}
+  [data-menu="vertical"] .bnav .rail-extra .ti{width:20px;height:20px}
   [data-menu="vertical"] .bnav .rail-fechar{display:grid;place-items:center;height:38px;margin-bottom:6px;color:var(--ink)}
   [data-menu="vertical"] body.rail-aberto .rail-fundo{display:block;position:fixed;inset:0;z-index:59;background:rgba(5,5,10,.45);backdrop-filter:blur(2px)}
   [data-menu="vertical"] .fab{bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -3117,7 +3118,7 @@ async function carregarAcessoAgenda(){
 function agLiberada(){ return AG.admin || AG.status === 'aprovado'; }
 function marcarPendentes(){
   const n = AG.admin ? AG.pendentes.length : 0;
-  ['#configBtn', '[data-ir2="config"]', '#bnav [data-bn="mais"]'].forEach(sel => { const el = document.querySelector(sel); if (el) { el.classList.toggle('tem-aviso', n > 0); } });
+  ['#configBtn', '[data-ir2="config"]', '#bnav [data-bn="mais"]', '#bnav [data-bn="config"]'].forEach(sel => { const el = document.querySelector(sel); if (el) { el.classList.toggle('tem-aviso', n > 0); } });
 }
 async function pedirAcessoAgenda(){
   const { data, error } = await sb.rpc('pedir_acesso_agenda');
@@ -3318,7 +3319,7 @@ function renderRodape(){
   const ordem = ordemPaginas(), selR = rodapeAtual();
   const sel = vertical ? ordem : selR, resto = vertical ? [] : ordem.filter(id => !selR.includes(id));
   $('#bnav').style.gridTemplateColumns = `repeat(${sel.length + 1},1fr)`;
-  $('#bnav').innerHTML = `<button class="rail-fechar" data-rail="fechar" aria-label="Fechar menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` + sel.map(id => `<button data-bn="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join('') + `<button data-bn="mais">${ICONE_MAIS}<span>Mais</span></button>`;
+  $('#bnav').innerHTML = `<button class="rail-fechar" data-rail="fechar" aria-label="Fechar menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` + sel.map(id => `<button data-bn="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join('') + (vertical ? '<i class="rail-sep"></i>' + ['config','buscar','sair'].map(k => { const b = document.querySelector(`#maisOv [data-ir2="${k}"]`); return `<button data-bn="${k}" class="rail-extra">${b ? b.innerHTML : k}</button>`; }).join('') : `<button data-bn="mais">${ICONE_MAIS}<span>Mais</span></button>`);
   const grid = $('#maisOv .sheet-grid');
   grid.querySelectorAll('[data-ir2]').forEach(b => { if (PAGINAS_NAV.includes(b.dataset.ir2)) b.remove(); });
   grid.insertAdjacentHTML('afterbegin', resto.map(id => `<button data-ir2="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join(''));
@@ -3335,6 +3336,7 @@ $('#railFundo').onclick = fecharRail;
 $('#bnav').addEventListener('click', e => {
   if (e.target.closest('[data-rail]')) return fecharRail();
   const b = e.target.closest('[data-bn]'); if (!b) return;
+  if (['config','buscar','sair'].includes(b.dataset.bn)) { fecharRail(); const k = b.dataset.bn; return k === 'config' ? abrirConfig() : k === 'sair' ? sb.auth.signOut() : abrirComandos(); }
   if (b.dataset.bn === 'mais') { fecharRail(); $('#maisOv').classList.toggle('hidden'); } else { fecharMais(); fecharRail(); trocarAba(b.dataset.bn); } });
 $('#maisOv').addEventListener('click', e => {
   if (e.target.id === 'maisOv') return fecharMais();
@@ -3346,6 +3348,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.1', data:'29/11/2026', titulo:'Barra lateral completa', itens:[
+    'No menu vertical do celular, a barra lateral mostra todas as páginas e também Configurações, Buscar e Sair, sem o botão Mais.',
+  ]},
   { versao:'4.0', data:'29/11/2026', titulo:'Configurações mais organizadas', itens:[
     'Cada grupo das Configurações e do Meu perfil agora fica em um cartão próprio, com mais espaço entre os itens.',
   ]},
