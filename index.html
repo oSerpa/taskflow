@@ -913,6 +913,29 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 }
 #viewInicio .hstats{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 #viewInicio .hstat.hidden{display:none}
+/* Início: cartões agrupados por área */
+#viewInicio .hgrupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px;align-items:start}
+#viewInicio .hgrupo{display:flex;flex-direction:column;gap:10px;min-width:0}
+#viewInicio .hgrupo[hidden]{display:none}
+#viewInicio .hg-t{margin:0;font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-left:2px}
+#viewInicio .hgrupo .hstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0}
+#viewInicio .hgrupo .hstat{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic lb" "val val" "sub sub";align-items:center;column-gap:10px;row-gap:6px;padding:16px;min-height:132px;align-content:start}
+#viewInicio .hgrupo .hs-ic{grid-area:ic;width:32px;height:32px;border-radius:10px}
+#viewInicio .hgrupo .hs-tx{display:contents}
+#viewInicio .hgrupo .hs-tx>span{grid-area:lb;font-size:13px;font-weight:550;color:var(--ink-2,var(--muted));line-height:1.25}
+#viewInicio .hgrupo .hs-tx>small{grid-area:sub;font-size:12px;color:var(--muted);line-height:1.35}
+#viewInicio .hgrupo .hstat b{grid-area:val;font-size:30px;line-height:1.1;margin-top:6px;text-align:left;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewInicio .hgrupo:nth-child(2) .hstat b{font-size:26px}
+@media (max-width:1000px){#viewInicio .hgrupos{grid-template-columns:1fr}}
+@media (max-width:700px){
+  #viewInicio .hgrupos{gap:20px}
+  #viewInicio .hgrupo .hstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #viewInicio .hgrupo .hstat{grid-template-columns:auto 1fr;grid-template-areas:"ic lb" "val val" "sub sub";padding:14px;min-height:118px;column-gap:9px}
+  #viewInicio .hgrupo .hstat b{font-size:26px;text-align:left}
+  #viewInicio .hgrupo:nth-child(2) .hstat b{font-size:19px}
+  #viewInicio .hgrupo .hstats>.hstat:only-child{grid-column:1 / -1}
+  #viewInicio .hgrupo .hstats>.hstat:nth-child(3):last-child{grid-column:1 / -1}
+}
 </style>
 </head>
 <body>
@@ -1002,15 +1025,23 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   <main class="wrap" id="viewInicio">
     <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
       <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
-    <div class="hstats">
+    <div class="hgrupos">
+    <section class="hgrupo"><h2 class="hg-t">Tarefas e rotina</h2><div class="hstats">
       <button class="hstat" data-ir="quadro"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="hs-tx"><span>Tarefas para hoje</span><small id="hsTarSub"></small></span><b id="hsTar">0</b></button>
       <button class="hstat" data-ir="quadro"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="hs-tx"><span>Em andamento</span><small id="hsAndSub"></small></span><b id="hsAnd">0</b></button>
+      <button class="hstat" data-ir="habitos"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 1-3s.5 2 2 2c0-3 1-5 1-8z"/><path d="M6 15a6 6 0 0 0 12 0"/></svg></span><span class="hs-tx"><span>Hábitos de hoje</span><small id="hsHabSub"></small></span><b id="hsHab">0</b></button>
+    </div></section>
+    <section class="hgrupo"><h2 class="hg-t">Finanças</h2><div class="hstats">
       <button class="hstat" data-ir="financas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="hs-tx"><span>Saldo do mês</span><small id="hsSaldoSub"></small></span><b id="hsSaldo">R$ 0,00</b></button>
       <button class="hstat" data-ir-ga="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg></span><span class="hs-tx"><span>Guardar este mês</span><small id="hsGuardarSub"></small></span><b id="hsGuardar">R$ 0,00</b></button>
+    </div></section>
+    <section class="hgrupo"><h2 class="hg-t">Carreira</h2><div class="hstats">
       <button class="hstat" data-ir="vagas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span><span class="hs-tx"><span>Vagas que você não viu</span><small id="hsVagasSub"></small></span><b id="hsVagas">0</b></button>
       <button class="hstat" data-iconc="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10 12 3l10 7"/></svg></span><span class="hs-tx"><span>Concursos abertos</span><small id="hsConcSub"></small></span><b id="hsConc">0</b></button>
-      <button class="hstat" data-ir="habitos"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 1-3s.5 2 2 2c0-3 1-5 1-8z"/><path d="M6 15a6 6 0 0 0 12 0"/></svg></span><span class="hs-tx"><span>Hábitos de hoje</span><small id="hsHabSub"></small></span><b id="hsHab">0</b></button>
-      <button class="hstat hidden" id="hsCadBox" data-icad="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="hs-tx"><span>Pessoas cadastradas</span><small id="hsCadSub"></small></span><b id="hsCad">0</b></button>
+    </div></section>
+    <section class="hgrupo" id="hsCadBox" hidden><h2 class="hg-t">Administração</h2><div class="hstats">
+      <button class="hstat"" data-icad="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="hs-tx"><span>Pessoas cadastradas</span><small id="hsCadSub"></small></span><b id="hsCad">0</b></button>
+    </div></section>
     </div>
   </main>
 
@@ -1832,11 +1863,11 @@ async function renderInicio(){
   $('#hsHabSub').textContent = HB.length ? (feitosHoje === HB.length ? 'todos feitos hoje' : pl(HB.length - feitosHoje, 'falta hoje', 'faltam hoje')) : 'nenhum hábito ainda';
   const cb = $('#hsCadBox');
   if (AG.admin) {
-    cb.classList.remove('hidden');
+    cb.hidden = false;
     const { data } = await sb.rpc('listar_cadastros');
     $('#hsCad').textContent = (data || []).length;
     $('#hsCadSub').textContent = AG.pendentes.length ? pl(AG.pendentes.length, 'pedido de agenda aguardando', 'pedidos de agenda aguardando') : 'nenhum pedido pendente';
-  } else cb.classList.add('hidden');
+  } else cb.hidden = true;
 }
 const CORES_GRAF = ['#7c6cff','#22c55e','#f97316','#3b82f6','#ec4899','#eab308','#14b8a6','#ef4444','#8b5cf6','#64748b'];
 function renderFinHome(L, hoje){
@@ -3424,6 +3455,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.7', data:'29/11/2026', titulo:'Resumo por área', itens:[
+    'Os cartões do Início agora ficam agrupados em Tarefas e rotina, Finanças e Carreira, com números maiores e mais espaço.',
+  ]},
   { versao:'4.6', data:'29/11/2026', titulo:'Início em resumo', itens:[
     'O Início agora é só um resumo em números: tarefas de hoje, em andamento, saldo do mês, quanto guardar, vagas não vistas, concursos abertos e hábitos do dia. Toque em um cartão para abrir a área dele.',
   ]},
