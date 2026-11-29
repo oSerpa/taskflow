@@ -911,6 +911,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   #viewInicio .hf-res b{font-size:14px}
   #viewInicio .hf-res span{font-size:11.5px}
 }
+#viewInicio .hstats{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+#viewInicio .hstat.hidden{display:none}
 </style>
 </head>
 <body>
@@ -1002,13 +1004,13 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
     <div class="hstats">
       <button class="hstat" data-ir="quadro"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="hs-tx"><span>Tarefas para hoje</span><small id="hsTarSub"></small></span><b id="hsTar">0</b></button>
+      <button class="hstat" data-ir="quadro"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="hs-tx"><span>Em andamento</span><small id="hsAndSub"></small></span><b id="hsAnd">0</b></button>
       <button class="hstat" data-ir="financas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="hs-tx"><span>Saldo do mês</span><small id="hsSaldoSub"></small></span><b id="hsSaldo">R$ 0,00</b></button>
+      <button class="hstat" data-ir-ga="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg></span><span class="hs-tx"><span>Guardar este mês</span><small id="hsGuardarSub"></small></span><b id="hsGuardar">R$ 0,00</b></button>
       <button class="hstat" data-ir="vagas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span><span class="hs-tx"><span>Vagas que você não viu</span><small id="hsVagasSub"></small></span><b id="hsVagas">0</b></button>
-    </div>
-    <div class="home">
-      <section class="hcard span2 hc-tar"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Tarefas de hoje</h3><button class="lnk" data-ir="quadro">Ver quadro</button></div><div id="hTarefas"></div></section>
-      <section class="hcard span2 hc-fin"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>Finanças</h3><button class="lnk" data-ir="financas">Abrir</button></div><div id="hFin" class="hfin"></div></section>
-      <section class="hcard span2 hidden hc-adm" id="hAdmin"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Pessoas cadastradas</h3><span class="hsub" id="hAdminN"></span></div><div id="hCad"></div></section>
+      <button class="hstat" data-iconc="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10 12 3l10 7"/></svg></span><span class="hs-tx"><span>Concursos abertos</span><small id="hsConcSub"></small></span><b id="hsConc">0</b></button>
+      <button class="hstat" data-ir="habitos"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 1-3s.5 2 2 2c0-3 1-5 1-8z"/><path d="M6 15a6 6 0 0 0 12 0"/></svg></span><span class="hs-tx"><span>Hábitos de hoje</span><small id="hsHabSub"></small></span><b id="hsHab">0</b></button>
+      <button class="hstat hidden" id="hsCadBox" data-icad="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="hs-tx"><span>Pessoas cadastradas</span><small id="hsCadSub"></small></span><b id="hsCad">0</b></button>
     </div>
   </main>
 
@@ -1791,40 +1793,50 @@ async function renderInicio(){
   $('#hSaud').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${S.eu.nome.split(' ')[0]}`;
   const d = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
   $('#hData').textContent = d.charAt(0).toUpperCase() + d.slice(1);
-  const hoje = hojeISO();
+  const hoje = hojeISO(), pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
   const abertas = S.tarefas.filter(t => t.status !== 'concluido');
-  const doDia = abertas.filter(t => t.prazo && t.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo));
-  const andamento = abertas.filter(t => t.status === 'em_andamento' && !doDia.includes(t));
-  const lista = doDia.slice(0, 12);
-  const qn = id => S.quadros.length > 1 ? (S.quadros.find(q => q.id === id)?.nome || '') : '';
-  $('#hTarefas').innerHTML = lista.length ? lista.map(t => `<div class="hrow"><button class="hcheck" data-feito="${t.id}" title="Concluir">&#10003;</button>
-      <span class="grow" data-abrir-t="${t.id}" style="cursor:pointer">${esc(t.titulo)}</span>
-      ${qn(t.quadro_id) ? `<span class="hsub">${esc(qn(t.quadro_id))}</span>` : ''}
-      <span class="mono" style="${t.prazo && t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo ? (t.prazo < hoje ? 'atrasada' : 'hoje') : 'em andamento'}${t.hora ? ' ' + t.hora.slice(0, 5) : ''}</span></div>`).join('')
-    : '<div class="hempty">Nada vencendo hoje. Aproveite para adiantar algo ou descansar.</div>';
-  $('#hsTar').textContent = doDia.length;
+  const doDia = abertas.filter(t => t.prazo && t.prazo <= hoje);
   const atras = doDia.filter(t => t.prazo < hoje).length;
-  $('#hsTarSub').textContent = atras ? `${atras} atrasada${atras === 1 ? '' : 's'}` : doDia.length ? 'tudo dentro do prazo' : 'nada vencendo hoje';
-  // Finanças: últimos 6 meses
-  const ini6 = new Date(); ini6.setDate(1); ini6.setMonth(ini6.getMonth() - 5);
-  const fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
-  const [fin, vag, conc, agd] = await Promise.all([
-    sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(ini6)).lte('data', fimMes),
+  $('#hsTar').textContent = doDia.length;
+  $('#hsTarSub').textContent = atras ? pl(atras, 'atrasada', 'atrasadas') : doDia.length ? 'tudo dentro do prazo' : 'nada vencendo hoje';
+  const and = abertas.filter(t => t.status === 'em_andamento').length;
+  $('#hsAnd').textContent = and;
+  $('#hsAndSub').textContent = pl(abertas.length, 'tarefa em aberto', 'tarefas em aberto');
+  const ini = hoje.slice(0, 7) + '-01', fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
+  const [fin, vag, conc, agd, hab] = await Promise.all([
+    sb.from('lancamentos').select('tipo,valor,pago').gte('data', ini).lte('data', fimMes),
     sb.from('vagas').select('id,status,encontrada_em').eq('status', 'nova'),
     sb.from('concursos').select('id,situacao,inscricoes_inicio,inscricoes_fim'),
-    sb.from('gastos_agendados').select('*')
+    sb.from('gastos_agendados').select('*'),
+    sb.from('habitos').select('id,feitos')
   ]);
-  renderFinHome(fin.data || [], hoje);
-  { const fimM = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)), d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
-    const gs = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimM).map(() => Number(g.valor)));
-    const tot = gs.reduce((a, v) => a + v, 0);
-    if (tot) $('#hFin .hf-res')?.insertAdjacentHTML('beforeend', `<div class="hf-guardar" data-ir-ga="1"><span>Guardar este mês</span><b>${brl(tot)}</b></div>`); }
+  const L = fin.data || [], soma = f => L.filter(f).reduce((a, l) => a + Number(l.valor), 0);
+  const ent = soma(l => l.tipo === 'entrada'), sai = soma(l => l.tipo === 'saida'), apagar = soma(l => l.tipo === 'saida' && !l.pago);
+  $('#hsSaldo').textContent = brl(ent - sai); $('#hsSaldo').className = ent - sai >= 0 ? 'pos' : 'neg';
+  $('#hsSaldoSub').textContent = apagar ? `${brl(apagar)} a pagar` : `entrou ${brl(ent)} · saiu ${brl(sai)}`;
+  { const d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
+    const oc = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimMes).map(() => Number(g.valor)));
+    $('#hsGuardar').textContent = brl(oc.reduce((a, v) => a + v, 0));
+    $('#hsGuardarSub').textContent = oc.length ? pl(oc.length, 'gasto agendado até o fim do mês', 'gastos agendados até o fim do mês') : 'nenhum gasto agendado'; }
   const VN = vag.data || [];
   const desdeOntem = VN.filter(v => v.encontrada_em >= new Date(Date.now() - 864e5).toISOString()).length;
-  const CA = (conc.data || []).filter(c => (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje) && c.situacao !== 'encerrado').length;
   $('#hsVagas').textContent = VN.length;
-  $('#hsVagasSub').textContent = [desdeOntem ? `${desdeOntem} nas últimas 24 h` : '', CA ? `${CA} concurso${CA === 1 ? '' : 's'} com inscrição aberta` : ''].filter(Boolean).join(' · ') || 'nenhuma nova';
-  renderCadastrosHome();
+  $('#hsVagasSub').textContent = desdeOntem ? `${desdeOntem} nas últimas 24 h` : VN.length ? 'nenhuma nas últimas 24 h' : 'nenhuma nova';
+  const CA = (conc.data || []).filter(c => (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje) && c.situacao !== 'encerrado');
+  const lim = isoLocal(new Date(Date.now() + 7 * 864e5)), fecham = CA.filter(c => c.inscricoes_fim && c.inscricoes_fim <= lim).length;
+  const prev = (conc.data || []).filter(c => c.situacao === 'previsto' || (c.inscricoes_inicio && c.inscricoes_inicio > hoje)).length;
+  $('#hsConc').textContent = CA.length;
+  $('#hsConcSub').textContent = [fecham ? `${fecham} fecha${fecham === 1 ? '' : 'm'} em 7 dias` : '', prev ? pl(prev, 'previsto', 'previstos') : ''].filter(Boolean).join(' · ') || 'DF e Goiás';
+  const HB = hab.data || [], feitosHoje = HB.filter(x => (x.feitos || []).includes(hoje)).length;
+  $('#hsHab').textContent = HB.length ? `${feitosHoje}/${HB.length}` : '0';
+  $('#hsHabSub').textContent = HB.length ? (feitosHoje === HB.length ? 'todos feitos hoje' : pl(HB.length - feitosHoje, 'falta hoje', 'faltam hoje')) : 'nenhum hábito ainda';
+  const cb = $('#hsCadBox');
+  if (AG.admin) {
+    cb.classList.remove('hidden');
+    const { data } = await sb.rpc('listar_cadastros');
+    $('#hsCad').textContent = (data || []).length;
+    $('#hsCadSub').textContent = AG.pendentes.length ? pl(AG.pendentes.length, 'pedido de agenda aguardando', 'pedidos de agenda aguardando') : 'nenhum pedido pendente';
+  } else cb.classList.add('hidden');
 }
 const CORES_GRAF = ['#7c6cff','#22c55e','#f97316','#3b82f6','#ec4899','#eab308','#14b8a6','#ef4444','#8b5cf6','#64748b'];
 function renderFinHome(L, hoje){
@@ -1853,9 +1865,7 @@ function renderFinHome(L, hoje){
   $('#hFin').innerHTML = `<div class="hf-res"><div><span>Entrou no mês</span><b class="pos">${brl(ent)}</b></div><div><span>Saiu no mês</span><b class="neg">${brl(sai)}</b></div><div><span>A pagar</span><b>${brl(apagar)}</b></div></div><div class="hf-graf">${rosca}${barras}</div>`;
 }
 async function renderCadastrosHome(){
-  const box = $('#hAdmin'); if (!box) return;
-  if (!AG.admin) { box.classList.add('hidden'); return; }
-  box.classList.remove('hidden');
+  if (!AG.admin || !$('#hCad')) return;
   const { data, error } = await sb.rpc('listar_cadastros');
   if (error) { $('#hCad').innerHTML = '<div class="hempty">Não foi possível carregar as pessoas cadastradas.</div>'; return; }
   const P = data || [];
@@ -1867,6 +1877,8 @@ async function renderCadastrosHome(){
     <span class="cad-info"><small>Cadastro em ${quando(p.criado_em)}</small><small>Último acesso: ${quando(p.ultimo_acesso)}</small>${p.agenda ? `<small class="ped-st ${p.agenda}">${ag[p.agenda]}</small>` : ''}</span></div>`).join('');
 }
 document.getElementById('viewInicio').addEventListener('click', async e => {
+  if (e.target.closest('[data-iconc]')) { trocarAba('vagas'); return setTimeout(() => document.querySelector('[data-vm="concursos"]')?.click(), 60); }
+  if (e.target.closest('[data-icad]')) { abrirConfig(); return setTimeout(() => document.querySelector('[data-pg="adm"]')?.click(), 60); }
   if (e.target.closest('[data-ir-ga]')) { trocarAba('financas'); return setTimeout(() => document.querySelector('[data-fv="agenda"]')?.click(), 60); }
   const ir = e.target.closest('[data-ir]'); if (ir) return trocarAba(ir.dataset.ir);
   const f = e.target.closest('[data-feito]'); if (f) { await moverTarefa(f.dataset.feito, 'concluido'); toast('Tarefa concluída'); return renderInicio(); }
@@ -2069,7 +2081,7 @@ function abrirConfig(modo){
         <div class="cfg-lista">
           <button type="button" class="cfg-item" data-pg="pers"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/></svg></span><span class="cfg-tx"><b>Personalização</b><small>Tema, cores, texto e menu</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
           <button type="button" class="cfg-item" data-pg="priv"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span class="cfg-tx"><b>Privacidade e dados</b><small>Backup e termos de serviço</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
-          ${AG.admin ? `<button type="button" class="cfg-item" data-pg="adm"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span><span class="cfg-tx"><b>Administração${AG.pendentes.length ? ' <span class="ped-n">' + AG.pendentes.length + '</span>' : ''}</b><small>Pedidos de acesso ao Google Agenda</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>` : ''}
+          ${AG.admin ? `<button type="button" class="cfg-item" data-pg="adm"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></span><span class="cfg-tx"><b>Administração${AG.pendentes.length ? ' <span class="ped-n">' + AG.pendentes.length + '</span>' : ''}</b><small>Pessoas cadastradas e pedidos do Google Agenda</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>` : ''}
           <button type="button" class="cfg-item" data-pg="sobre"><span class="cfg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="cfg-tx"><b>Sobre</b><small>Novidades e versão do app</small></span><svg class="cfg-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
       </div>
@@ -2133,6 +2145,7 @@ function abrirConfig(modo){
         <div class="cfg-sec"><details class="cfg-termos"><summary>Ler os termos de serviço</summary><div class="lg-ttxt-cfg">${$('#termosOv .lg-ttxt')?.innerHTML || ''}</div></details></div>
       </div>
       ${AG.admin ? `<div class="cfg-pg hidden" data-pagina="adm" data-titulo="Administração">
+        <div class="cfg-sec"><h4>Pessoas cadastradas <span class="hsub" id="hAdminN"></span></h4><div id="hCad" class="cad-lista"><div class="meta">Carregando...</div></div></div>
 <div class="cfg-sec"><h4>Acesso ao Google Agenda${AG.pendentes.length ? ` <span class="ped-n">${AG.pendentes.length}</span>` : ''}</h4>
         <div class="meta">Quem cria conta pede acesso automaticamente. Aprovado aqui, a pessoa consegue conectar. Lembre de incluir o e-mail dela como testador no Google Cloud.</div>
         <div class="ped-lista" id="cPedidos">${htmlPedidosAgenda()}</div></div>
@@ -2152,6 +2165,7 @@ function abrirConfig(modo){
   };
   $('#modalRoot').querySelector('[data-pagina="menu"]').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) irPg(b.dataset.pg); });
   $('#cVoltar').onclick = () => irPg('menu');
+  if (AG.admin) renderCadastrosHome();
   $('#cSair').onclick = () => { fecharModal(); sb.auth.signOut(); };
   if (modo === 'perfil') {
     irPg('conta'); $('#cVoltar').classList.add('hidden');
@@ -3410,6 +3424,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.6', data:'29/11/2026', titulo:'Início em resumo', itens:[
+    'O Início agora é só um resumo em números: tarefas de hoje, em andamento, saldo do mês, quanto guardar, vagas não vistas, concursos abertos e hábitos do dia. Toque em um cartão para abrir a área dele.',
+  ]},
   { versao:'4.5', data:'29/11/2026', titulo:'Início só com resumo', itens:[
     'O Início ficou só com o resumo das outras áreas. Para criar tarefas e lançamentos, use o Quadro e Finanças.',
   ]},
