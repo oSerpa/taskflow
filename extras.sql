@@ -44,3 +44,4 @@ alter table public.vagas add column contato_email text, add column contato_telef
 alter table public.perfis add column if not exists foto text check (foto is null or length(foto) <= 400000);
 -- 28/11: acesso ao Google Agenda aprovado pelo administrador (tabelas admins e agenda_acessos, funções eh_admin, pedir_acesso_agenda, decidir_acesso_agenda, gatilho pedido_agenda em perfis). Ver migration agenda_acessos no Supabase.
 -- 29/11: tabela vagas_excluidas (dono_id, link) e gatilho pular_vaga_excluida em vagas: vaga excluída pelo usuário não volta na busca.
+-- 29/11: tabela concursos (DF e GO), RLS so o dono, unique (dono_id, link_fonte). Atualizada todo dia 7:13 pela tarefa 'Concursos DF e GO no Taskflow'.
