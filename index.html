@@ -824,7 +824,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .rod-lista{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r,12px);overflow:hidden}
 .rod-it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line);font-size:14px}.rod-it:first-child{border-top:0}
 .rod-it .ti{width:18px;height:18px;color:var(--muted)}.rod-it.on .ti{color:var(--accent)}.rod-it label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer}
-.rod-it .rod-n{font-size:11px;color:var(--muted);min-width:14px;text-align:center}
+.rod-it .grow{flex:1;min-width:0}.rod-ck{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;margin-right:2px}
 .rod-it .btn{height:28px;width:28px;padding:0;justify-content:center}
 .rod-prev{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:14px;padding:6px 4px;gap:2px}
 .rod-prev span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}.rod-prev .ti{width:20px;height:20px}
@@ -833,7 +833,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   [data-menu="vertical"] body{padding-bottom:0}
   [data-menu="vertical"] .rail-btn{display:grid;place-items:center;width:38px;height:38px;margin-left:-6px;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
   [data-menu="vertical"] .rail-btn:active{background:var(--surface-2)}
-  [data-menu="vertical"] .bnav{top:0;bottom:0;right:auto;width:84px;z-index:60;grid-template-columns:1fr !important;grid-auto-rows:min-content;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);background:var(--surface);backdrop-filter:none;padding:calc(12px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .22s ease;box-shadow:none}
+  [data-menu="vertical"] .bnav{top:0;bottom:0;right:auto;width:84px;overflow-y:auto;overscroll-behavior:contain;z-index:60;grid-template-columns:1fr !important;grid-auto-rows:min-content;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);background:var(--surface);backdrop-filter:none;padding:calc(12px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom));transform:translateX(-102%);transition:transform .22s ease;box-shadow:none}
   [data-menu="vertical"] body.rail-aberto .bnav{transform:none;box-shadow:12px 0 40px -12px rgba(0,0,0,.35)}
   [data-menu="vertical"] .bnav button{padding:9px 0}
   [data-menu="vertical"] .bnav button[data-bn="mais"]{margin-top:6px}
@@ -1247,7 +1247,7 @@ aplicarTema();
 
 let tSalvarPref;
 function mudarPref(campos){
-  PREF = { ...PREF, ...campos }; aplicarTema();
+  PREF = { ...PREF, ...campos }; aplicarTema(); if (typeof renderRodape === 'function') try { renderRodape(); } catch(e){}
   try { localStorage.setItem('pref', JSON.stringify(PREF)); } catch(e){}
   clearTimeout(tSalvarPref);
   tSalvarPref = setTimeout(() => { if (S.eu) sb.from('perfis').update({ preferencias: PREF }).eq('id', S.eu.id).then(() => {}); }, 600);
@@ -1668,8 +1668,8 @@ function trocarAba(a){
   if (a === 'inicio') renderInicio();
   if (a === 'habitos') carregarHabitos();
   try { localStorage.setItem('aba', a); } catch(e){}
-  { const sel = typeof rodapeAtual === 'function' ? rodapeAtual() : ['inicio','quadro','financas','vagas'];
-    document.querySelectorAll('#bnav [data-bn]').forEach(b => b.classList.toggle('on', b.dataset.bn === a || (b.dataset.bn === 'mais' && !sel.includes(a)))); }
+  { const tem = !!document.querySelector(`#bnav [data-bn="${a}"]`);
+    document.querySelectorAll('#bnav [data-bn]').forEach(b => b.classList.toggle('on', b.dataset.bn === a || (b.dataset.bn === 'mais' && !tem))); }
   $('#fab').classList.toggle('hidden', !FAB[a]);
   window.scrollTo(0, 0);
   $('#viewEquipe').classList.toggle('hidden', a !== 'equipe');
@@ -2046,9 +2046,10 @@ function abrirConfig(modo){
         <div class="cfg-sec"><h4>Densidade do quadro</h4>${seg('densidade', [['normal','Confortável'],['compacta','Compacta']])}</div>
       </div>
       <hr class="cfg-hr">
-      <div class="cfg-sec"><h4>Rodapé do celular</h4>
-        <div class="meta">Escolha até 4 páginas para a barra de baixo e a ordem delas. As outras ficam no botão Mais.</div>
+      <div class="cfg-sec"><h4>Páginas no celular</h4>
+        <div class="meta">Use as setas para mudar a ordem das páginas e marque até 4 para ficarem no rodapé. As outras aparecem no Mais, na mesma ordem. No menu vertical, a barra lateral mostra todas nessa ordem.</div>
         <div class="rod-prev" id="cRodPrev"></div>
+        <div class="meta" id="cMaisPrev" style="margin-top:-2px"></div>
         <div class="rod-lista" id="cRod"></div>
       </div>
       <div class="cfg-sec">
@@ -2113,20 +2114,24 @@ function abrirConfig(modo){
   $('#cCor').addEventListener('input', e => { mudarPref({ acento: e.target.value }); marcar(); });
   $('#cPadrao').onclick = () => { mudarPref({ ...PREF_PADRAO }); marcar(); renderRodCfg(); renderRodape(); };
   const renderRodCfg = () => {
-    const sel = rodapeAtual(), resto = PAGINAS_NAV.filter(id => !sel.includes(id)), ordem = [...sel, ...resto];
-    $('#cRod').innerHTML = ordem.map(id => { const i = sel.indexOf(id), on = i >= 0;
-      return `<div class="rod-it ${on ? 'on' : ''}"><label><input type="checkbox" data-rodck="${id}" ${on ? 'checked' : ''} ${!on && sel.length >= 4 ? 'disabled' : ''}>${iconeAba(id)}<span>${nomeAba(id)}</span></label>
-        ${on ? `<span class="rod-n">${i + 1}</span><button type="button" class="btn" data-rodmv="${id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">&uarr;</button><button type="button" class="btn" data-rodmv="${id}" data-d="1" ${i === sel.length - 1 ? 'disabled' : ''} aria-label="Descer">&darr;</button>` : ''}</div>`; }).join('');
+    const sel = rodapeAtual(), ordem = ordemPaginas();
+    $('#cRod').innerHTML = ordem.map((id, i) => { const on = sel.includes(id);
+      return `<div class="rod-it ${on ? 'on' : ''}">${iconeAba(id)}<span class="grow">${nomeAba(id)}</span>
+        <label class="rod-ck" title="Mostrar no rodapé"><input type="checkbox" data-rodck="${id}" ${on ? 'checked' : ''} ${!on && sel.length >= 4 ? 'disabled' : ''}>Rodapé</label>
+        <button type="button" class="btn" data-rodmv="${id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">&uarr;</button><button type="button" class="btn" data-rodmv="${id}" data-d="1" ${i === ordem.length - 1 ? 'disabled' : ''} aria-label="Descer">&darr;</button></div>`; }).join('');
+    const resto = ordem.filter(id => !sel.includes(id));
     $('#cRodPrev').innerHTML = [...sel.map(id => `<span>${iconeAba(id)}${nomeAba(id)}</span>`), `<span>${ICONE_MAIS}Mais</span>`].join('');
+    $('#cMaisPrev').textContent = resto.length ? 'No Mais: ' + resto.map(nomeAba).join(', ') : 'Nenhuma página no Mais.';
   };
   renderRodCfg();
   $('#cRod').addEventListener('change', e => { const id = e.target.dataset.rodck; if (!id) return;
-    let sel = rodapeAtual(); sel = e.target.checked ? [...sel, id].slice(0, 4) : sel.filter(x => x !== id);
+    let sel = rodapeAtual(); sel = e.target.checked ? [...sel, id] : sel.filter(x => x !== id);
     if (!sel.length) { e.target.checked = true; return toast('Deixe pelo menos uma página no rodapé'); }
-    mudarPref({ rodape: sel }); renderRodCfg(); renderRodape(); });
+    if (sel.length > 4) { e.target.checked = false; return toast('O rodapé cabe até 4 páginas'); }
+    mudarPref({ rodape: sel, ordem: ordemPaginas() }); renderRodCfg(); renderRodape(); });
   $('#cRod').addEventListener('click', e => { const b = e.target.closest('[data-rodmv]'); if (!b) return;
-    const sel = rodapeAtual(), i = sel.indexOf(b.dataset.rodmv), j = i + Number(b.dataset.d); if (j < 0 || j >= sel.length) return;
-    [sel[i], sel[j]] = [sel[j], sel[i]]; mudarPref({ rodape: sel }); renderRodCfg(); renderRodape(); });
+    const o = ordemPaginas(), i = o.indexOf(b.dataset.rodmv), j = i + Number(b.dataset.d); if (j < 0 || j >= o.length) return;
+    const sel = rodapeAtual(); [o[i], o[j]] = [o[j], o[i]]; mudarPref({ ordem: o, rodape: sel }); renderRodCfg(); renderRodape(); });
   const mostrarFoto = () => { $('#pFoto').innerHTML = S.eu.foto ? `<img src="${esc(S.eu.foto)}" alt="Foto de perfil">` : `<span style="background:${corDe(S.eu.id)}">${esc(iniciais(S.eu.nome))}</span>`; $('#pRemover').classList.toggle('hidden', !S.eu.foto); };
   $('#cPedidos')?.addEventListener('click', async e => {
     const b = e.target.closest('[data-dec]'); if (!b) return;
@@ -3278,19 +3283,28 @@ const PAGINAS_NAV = ['inicio','quadro','agenda','financas','estudos','habitos','
 const ICONE_MAIS = '<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
 const iconeAba = id => document.querySelector(`.tabs .tab[data-tab="${id}"] svg`)?.outerHTML || '';
 const nomeAba = id => document.querySelector(`.tabs .tab[data-tab="${id}"] span`)?.textContent || id;
+function ordemPaginas(){
+  const o = (Array.isArray(PREF.ordem) ? PREF.ordem : []).filter(id => PAGINAS_NAV.includes(id));
+  const base = [...new Set([...o, ...rodapeBruto(), ...PAGINAS_NAV])];
+  return base;
+}
+function rodapeBruto(){ return (Array.isArray(PREF.rodape) ? PREF.rodape : PREF_PADRAO.rodape).filter(id => PAGINAS_NAV.includes(id)); }
 function rodapeAtual(){
+  if (Array.isArray(PREF.ordem)) { const r = new Set(rodapeBruto()); const l = ordemPaginas().filter(id => r.has(id)).slice(0, 4); if (l.length) return l; }
   const r = (Array.isArray(PREF.rodape) ? PREF.rodape : PREF_PADRAO.rodape).filter(id => PAGINAS_NAV.includes(id));
   return [...new Set(r)].slice(0, 4).length ? [...new Set(r)].slice(0, 4) : PREF_PADRAO.rodape.slice();
 }
 function renderRodape(){
-  const sel = rodapeAtual(), resto = PAGINAS_NAV.filter(id => !sel.includes(id));
+  const vertical = PREF.menu === 'vertical' && matchMedia('(max-width:700px)').matches;
+  const ordem = ordemPaginas(), selR = rodapeAtual();
+  const sel = vertical ? ordem : selR, resto = vertical ? [] : ordem.filter(id => !selR.includes(id));
   $('#bnav').style.gridTemplateColumns = `repeat(${sel.length + 1},1fr)`;
   $('#bnav').innerHTML = `<button class="rail-fechar" data-rail="fechar" aria-label="Fechar menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` + sel.map(id => `<button data-bn="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join('') + `<button data-bn="mais">${ICONE_MAIS}<span>Mais</span></button>`;
   const grid = $('#maisOv .sheet-grid');
   grid.querySelectorAll('[data-ir2]').forEach(b => { if (PAGINAS_NAV.includes(b.dataset.ir2)) b.remove(); });
   grid.insertAdjacentHTML('afterbegin', resto.map(id => `<button data-ir2="${id}">${iconeAba(id)}<span>${nomeAba(id)}</span></button>`).join(''));
   const a = S.aba || 'inicio';
-  document.querySelectorAll('#bnav [data-bn]').forEach(b => b.classList.toggle('on', b.dataset.bn === a || (b.dataset.bn === 'mais' && resto.includes(a))));
+  document.querySelectorAll('#bnav [data-bn]').forEach(b => b.classList.toggle('on', b.dataset.bn === a || (b.dataset.bn === 'mais' && !sel.includes(a))));
   if (typeof marcarPendentes === 'function') try { marcarPendentes(); } catch(e){}
 }
 renderRodape();
@@ -3313,6 +3327,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.9', data:'29/11/2026', titulo:'Ordem das páginas', itens:[
+    'Em Configurações > Personalização > Páginas no celular, você muda a ordem de todas as páginas. Ela vale para o rodapé, para o Mais e para a barra lateral.',
+    'No menu vertical, a barra lateral agora mostra todas as páginas.',
+  ]},
   { versao:'3.8', data:'29/11/2026', titulo:'Menu vertical recolhido', itens:[
     'No celular, com o menu vertical, a barra lateral fica escondida. O botão de três linhas no topo abre e fecha a barra.',
   ]},
