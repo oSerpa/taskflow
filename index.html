@@ -1006,8 +1006,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <button class="hstat" data-ir="vagas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span><span class="hs-tx"><span>Vagas que você não viu</span><small id="hsVagasSub"></small></span><b id="hsVagas">0</b></button>
     </div>
     <div class="home">
-      <section class="hcard span2 hc-tar"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Tarefas de hoje</h3><button class="lnk" data-ir="quadro">Ver quadro</button></div><div id="hTarefas"></div>
-        <form id="hQuick" class="quick"><input class="input" id="hQuickIn" placeholder="Adicionar tarefa rápida e apertar Enter (ex.: Estudar SQL amanhã !alta)"></form></section>
+      <section class="hcard span2 hc-tar"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Tarefas de hoje</h3><button class="lnk" data-ir="quadro">Ver quadro</button></div><div id="hTarefas"></div></section>
       <section class="hcard span2 hc-fin"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>Finanças</h3><button class="lnk" data-ir="financas">Abrir</button></div><div id="hFin" class="hfin"></div></section>
       <section class="hcard span2 hidden hc-adm" id="hAdmin"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Pessoas cadastradas</h3><span class="hsub" id="hAdminN"></span></div><div id="hCad"></div></section>
     </div>
@@ -1911,7 +1910,7 @@ function interpretarRapida(txt){
   const titulo = t.trim().replace(/\s+/g, ' ').replace(/\s+(e|,)$/, '');
   return hora ? { titulo, prazo, prioridade, etiquetas, hora } : { titulo, prazo, prioridade, etiquetas };
 }
-$('#hQuick').addEventListener('submit', async e => {
+$('#hQuick')?.addEventListener('submit', async e => {
   e.preventDefault();
   const v = $('#hQuickIn').value.trim(); if (!v) return;
   const r = interpretarRapida(v); if (!r.titulo) return;
@@ -3357,7 +3356,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 (function(){ const a = new URLSearchParams(location.search).get('aba'); if (a) { const ir = () => S.eu ? trocarAba(a) : setTimeout(ir, 300); ir(); history.replaceState(null, '', location.pathname); } })();
 
 // ===== Navegação de celular (barra inferior, menu Mais e botão +) =====
-const FAB = { inicio: () => abrirTarefa(null), quadro: () => abrirTarefa(null), financas: () => abrirLanc(null, 'saida'),
+const FAB = { quadro: () => abrirTarefa(null), financas: () => abrirLanc(null, 'saida'),
   estudos: () => novaPagina(), habitos: () => editarHabito(null), notas: () => abrirNota(), vagas: () => $('#vagNova').click() };
 $('#fab').onclick = () => FAB[S.aba]?.();
 $('#fab').classList.toggle('hidden', !FAB[S.aba]);
@@ -3411,6 +3410,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.5', data:'29/11/2026', titulo:'Início só com resumo', itens:[
+    'O Início ficou só com o resumo das outras áreas. Para criar tarefas e lançamentos, use o Quadro e Finanças.',
+  ]},
   { versao:'4.4', data:'29/11/2026', titulo:'Início reorganizado', itens:[
     'O Início ganhou cartões com ícones e mais espaço. No computador, tarefas de hoje e finanças ficam lado a lado; no celular, os três números viraram uma lista fácil de ler.',
   ]},
