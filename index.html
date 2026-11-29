@@ -806,19 +806,11 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .cad-info{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.cad-info .ped-st{font-size:11px}
 @media (max-width:700px){.hstats{grid-template-columns:1fr 1fr}.hstats .hstat:last-child{grid-column:span 2}.hstat b{font-size:22px}.hf-graf{grid-template-columns:1fr}.cad-info{align-items:flex-start;width:100%;padding-left:42px}}
 #viewInicio .home{grid-template-columns:1fr}
-.bot-msgs{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:4px 2px 8px;overscroll-behavior:contain}
 .bm{display:flex}.bm.eu{justify-content:flex-end}
 .bb{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;background:var(--surface-2);border:1px solid var(--line)}
 .bm.eu .bb{background:var(--accent);color:var(--accent-ink);border-color:transparent;border-bottom-right-radius:4px}
 .bm.bot .bb{border-bottom-left-radius:4px}
-.bot-ul{margin:6px 0 0;padding-left:18px}.bot-ul li{margin:2px 0}
-.bot-lista{display:flex;flex-direction:column;gap:2px;margin-top:8px}
-.bot-t{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
-.bot-t .grow{cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis}.bot-t.feita{opacity:.45;text-decoration:line-through}
-.bot-vazio{color:var(--muted);margin-top:4px}
-.bot-sug{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}.bot-sug .chip{flex:none;white-space:nowrap;padding:0 12px;color:inherit;font:inherit;font-size:13px}
-.bot-form{display:flex;gap:8px}.bot-form .input{flex:1;min-width:0}.bot-form .btn{padding:0 12px}
-#viewInicio .home>*{min-width:0}.bot-msgs,.bot-sug{max-width:100%}.bb{overflow-wrap:anywhere}
+#viewInicio .home>*{min-width:0}
 .fin-card small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .ga-row{display:grid;grid-template-columns:76px 1fr auto auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
 .ga-row:first-child{border-top:0}
@@ -828,23 +820,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .ga-val{font-weight:600}
 .ga-bt{display:flex;gap:6px}.ga-bt .btn{height:30px;padding:0 10px;font-size:12.5px}
 @media (max-width:700px){.ga-row{grid-template-columns:64px 1fr auto}.ga-bt{grid-column:2 / span 2;justify-content:flex-start}#finNav{overflow-x:auto}#finNav button{white-space:nowrap}}
-.hoje-q{margin-bottom:14px}
-#viewInicio .bot{height:calc(100dvh - 240px);min-height:380px;display:flex;flex-direction:column}
-#viewInicio .bot .bot-msgs{flex:1;max-height:none;min-height:0}
-@media (max-width:700px){#viewInicio .bot{height:calc(100dvh - 330px - env(safe-area-inset-bottom));min-height:300px}}
 .cad-lista .hrow.cad{padding:8px 0;border-top:1px solid var(--line)}.cad-lista .hrow.cad:first-child{border-top:0}
-.ic{min-height:calc(100dvh - 160px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;max-width:720px;margin:0 auto;padding-bottom:6vh}
-.ic-t{margin:0;font-size:clamp(28px,5vw,40px);font-weight:650;letter-spacing:-.02em;text-align:center}
-.ic .bot-form{width:100%;max-width:640px}
-.ic .bot-form .input{height:52px;border-radius:16px;font-size:16px;padding:0 18px}
-.ic .bot-form .btn{height:52px;width:52px;border-radius:16px;justify-content:center}
-.ic .bot-msgs{display:none}
-.ic-nova{display:none}
-.ic.conversa{justify-content:flex-start;height:calc(100dvh - 160px);padding-bottom:0;gap:12px}
-.ic.conversa .ic-t{font-size:20px;align-self:flex-start}
-.ic.conversa .bot-msgs{display:flex;flex:1;min-height:0;max-height:none;width:100%;overflow-y:auto}
-.ic.conversa .ic-nova{display:block;align-self:center}
-@media (max-width:700px){.ic{min-height:calc(100dvh - 210px - env(safe-area-inset-bottom))}.ic.conversa{height:calc(100dvh - 200px - env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -931,12 +907,18 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   <button class="fab hidden" id="fab" aria-label="Adicionar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
   <main class="wrap" id="viewInicio">
-    <div class="ic" id="icBox">
-      <h1 class="ic-t" id="hSaud">Olá!</h1>
-      <div class="bot-msgs" id="botMsgs"></div>
-      <form class="bot-form" id="botForm"><input class="input" id="botIn" autocomplete="off" placeholder="Escreva o que você precisa"><button class="btn primary" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-      <button type="button" class="lnk ic-nova" id="botLimpar">Nova conversa</button>
-      <div id="botSug" hidden></div>
+    <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
+      <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
+    <div class="hstats">
+      <button class="hstat" data-ir="quadro"><span>Tarefas para hoje</span><b id="hsTar">0</b><small id="hsTarSub"></small></button>
+      <button class="hstat" data-ir="financas"><span>Saldo do mês</span><b id="hsSaldo">R$ 0,00</b><small id="hsSaldoSub"></small></button>
+      <button class="hstat" data-ir="vagas"><span>Vagas que você não viu</span><b id="hsVagas">0</b><small id="hsVagasSub"></small></button>
+    </div>
+    <div class="home">
+      <section class="hcard span2"><div class="hcard-h"><h3>Tarefas de hoje</h3><button class="lnk" data-ir="quadro">Ver quadro</button></div><div id="hTarefas"></div>
+        <form id="hQuick" class="quick"><input class="input" id="hQuickIn" placeholder="Adicionar tarefa rápida e apertar Enter (ex.: Estudar SQL amanhã !alta)"></form></section>
+      <section class="hcard span2"><div class="hcard-h"><h3>Finanças</h3><button class="lnk" data-ir="financas">Abrir</button></div><div id="hFin" class="hfin"></div></section>
+      <section class="hcard span2 hidden" id="hAdmin"><div class="hcard-h"><h3>Pessoas cadastradas</h3><span class="hsub" id="hAdminN"></span></div><div id="hCad"></div></section>
     </div>
   </main>
 
@@ -960,8 +942,6 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa
       </button>
     </div>
-    <section class="hcard hoje-q" id="qHoje"><div class="hcard-h"><h3>Tarefas de hoje</h3><span class="hsub" id="qHojeN"></span></div><div id="hTarefas"></div>
-      <form id="hQuick" class="quick"><input class="input" id="hQuickIn" placeholder="Adicionar tarefa rápida e apertar Enter (ex.: Estudar SQL amanhã !alta)"></form></section>
     <div class="board" id="board"></div>
   </main>
 
@@ -1008,7 +988,6 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <div class="fin-card"><span>Saldo do mês</span><b class="mono" id="fSaldo">R$ 0,00</b></div>
       <div class="fin-card"><span>A pagar</span><b class="mono" id="fPend">R$ 0,00</b></div>
     </div>
-    <section class="panel" style="margin-bottom:14px"><div class="panel-h"><h3>Gráficos</h3></div><div id="hFin" class="hfin" style="padding:12px 16px 16px"></div></section>
     <div class="fin-grid">
       <section class="panel">
         <div class="panel-h"><h3>Lançamentos</h3><span class="sp"></span>
@@ -1454,7 +1433,7 @@ async function excluirTarefa(id){
 }
 
 // ===== Render =====
-function renderTudo(){ renderTopo(); renderPessoas(); renderQuadro(); renderHoje(); if (S.aba === 'inicio') renderInicio(); }
+function renderTudo(){ renderTopo(); renderPessoas(); renderQuadro(); if (S.aba === 'inicio') renderInicio(); }
 
 function renderTopo(){
   $('#meAv').innerHTML = avatar(S.eu);
@@ -1717,39 +1696,52 @@ $('#copiarCod').onclick = async () => {
 
 // ===== Início =====
 async function renderInicio(){
-  $('#hSaud').textContent = `Olá, ${(S.eu?.nome || '').split(' ')[0]}!`;
-  renderBot();
-}
-// Tarefas de hoje (fica no Quadro)
-function renderHoje(){
-  if (!$('#hTarefas') || !S.eu) return;
+  const h = new Date().getHours();
+  $('#hSaud').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${S.eu.nome.split(' ')[0]}`;
+  const d = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+  $('#hData').textContent = d.charAt(0).toUpperCase() + d.slice(1);
   const hoje = hojeISO();
-  const doDia = S.tarefas.filter(t => t.status !== 'concluido' && t.prazo && t.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo));
+  const abertas = S.tarefas.filter(t => t.status !== 'concluido');
+  const doDia = abertas.filter(t => t.prazo && t.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo));
+  const andamento = abertas.filter(t => t.status === 'em_andamento' && !doDia.includes(t));
+  const lista = doDia.slice(0, 12);
   const qn = id => S.quadros.length > 1 ? (S.quadros.find(q => q.id === id)?.nome || '') : '';
-  const atras = doDia.filter(t => t.prazo < hoje).length;
-  $('#qHojeN').textContent = doDia.length ? `${doDia.length} para hoje${atras ? `, ${atras} atrasada${atras === 1 ? '' : 's'}` : ''}` : '';
-  $('#hTarefas').innerHTML = doDia.length ? doDia.slice(0, 12).map(t => `<div class="hrow"><button class="hcheck" data-feito="${t.id}" title="Concluir">&#10003;</button>
+  $('#hTarefas').innerHTML = lista.length ? lista.map(t => `<div class="hrow"><button class="hcheck" data-feito="${t.id}" title="Concluir">&#10003;</button>
       <span class="grow" data-abrir-t="${t.id}" style="cursor:pointer">${esc(t.titulo)}</span>
       ${qn(t.quadro_id) ? `<span class="hsub">${esc(qn(t.quadro_id))}</span>` : ''}
-      <span class="mono" style="${t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo < hoje ? 'atrasada' : 'hoje'}${t.hora ? ' ' + t.hora.slice(0, 5) : ''}</span></div>`).join('')
-    : '<div class="hempty">Nada vencendo hoje.</div>';
-}
-document.getElementById('qHoje').addEventListener('click', async e => {
-  const f = e.target.closest('[data-feito]'); if (f) { await moverTarefa(f.dataset.feito, 'concluido'); toast('Tarefa concluída'); return renderHoje(); }
-  const t = e.target.closest('[data-abrir-t]'); if (t) return abrirTarefa(S.tarefas.find(x => x.id === t.dataset.abrirT));
-});
-// Gráficos de Finanças (últimos 6 meses)
-async function carregarGraficosFin(){
+      <span class="mono" style="${t.prazo && t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo ? (t.prazo < hoje ? 'atrasada' : 'hoje') : 'em andamento'}${t.hora ? ' ' + t.hora.slice(0, 5) : ''}</span></div>`).join('')
+    : '<div class="hempty">Nada vencendo hoje. Aproveite para adiantar algo ou descansar.</div>';
+  $('#hsTar').textContent = doDia.length;
+  const atras = doDia.filter(t => t.prazo < hoje).length;
+  $('#hsTarSub').textContent = atras ? `${atras} atrasada${atras === 1 ? '' : 's'}` : doDia.length ? 'tudo dentro do prazo' : 'nada vencendo hoje';
+  // Finanças: últimos 6 meses
   const ini6 = new Date(); ini6.setDate(1); ini6.setMonth(ini6.getMonth() - 5);
   const fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
-  const { data } = await sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(ini6)).lte('data', fimMes);
-  renderFinHome(data || [], hojeISO());
+  const [fin, vag, conc, agd] = await Promise.all([
+    sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(ini6)).lte('data', fimMes),
+    sb.from('vagas').select('id,status,encontrada_em').eq('status', 'nova'),
+    sb.from('concursos').select('id,situacao,inscricoes_inicio,inscricoes_fim'),
+    sb.from('gastos_agendados').select('*')
+  ]);
+  renderFinHome(fin.data || [], hoje);
+  { const fimM = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)), d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
+    const gs = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimM).map(() => Number(g.valor)));
+    const tot = gs.reduce((a, v) => a + v, 0);
+    if (tot) $('#hFin .hf-res')?.insertAdjacentHTML('beforeend', `<div class="hf-guardar" data-ir-ga="1"><span>Guardar este mês</span><b>${brl(tot)}</b></div>`); }
+  const VN = vag.data || [];
+  const desdeOntem = VN.filter(v => v.encontrada_em >= new Date(Date.now() - 864e5).toISOString()).length;
+  const CA = (conc.data || []).filter(c => (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje) && c.situacao !== 'encerrado').length;
+  $('#hsVagas').textContent = VN.length;
+  $('#hsVagasSub').textContent = [desdeOntem ? `${desdeOntem} nas últimas 24 h` : '', CA ? `${CA} concurso${CA === 1 ? '' : 's'} com inscrição aberta` : ''].filter(Boolean).join(' · ') || 'nenhuma nova';
+  renderCadastrosHome();
 }
 const CORES_GRAF = ['#7c6cff','#22c55e','#f97316','#3b82f6','#ec4899','#eab308','#14b8a6','#ef4444','#8b5cf6','#64748b'];
 function renderFinHome(L, hoje){
   const mes = hoje.slice(0, 7);
   const doMes = L.filter(l => l.data.slice(0, 7) === mes), soma = (arr, f) => arr.filter(f).reduce((a, l) => a + Number(l.valor), 0);
   const ent = soma(doMes, l => l.tipo === 'entrada'), sai = soma(doMes, l => l.tipo === 'saida'), apagar = soma(doMes, l => l.tipo === 'saida' && !l.pago);
+  $('#hsSaldo').textContent = brl(ent - sai); $('#hsSaldo').className = ent - sai >= 0 ? 'pos' : 'neg';
+  $('#hsSaldoSub').textContent = apagar ? `${brl(apagar)} a pagar` : `entrou ${brl(ent)} · saiu ${brl(sai)}`;
   if (!L.length) { $('#hFin').innerHTML = '<div class="hempty">Nenhum lançamento ainda. Cadastre entradas e saídas na aba Finanças para ver os gráficos aqui.</div>'; return; }
   // Rosca: gastos do mês por categoria
   const porCat = {}; doMes.filter(l => l.tipo === 'saida').forEach(l => porCat[l.categoria || 'outros'] = (porCat[l.categoria || 'outros'] || 0) + Number(l.valor));
@@ -1767,14 +1759,16 @@ function renderFinHome(L, hoje){
   const nomeMes = m => new Date(m + '-15').toLocaleDateString('pt-BR', { month:'short' }).replace('.', '');
   const barras = `<div class="hf-barras"><div class="hf-tit">Entradas e saídas, últimos 6 meses</div><div class="hf-cols">${serie.map(x => `<div class="hf-col" title="${nomeMes(x.m)}: entrou ${brl(x.e)}, saiu ${brl(x.s)}"><div class="hf-par"><i class="e" style="height:${x.e / max * 100}%"></i><i class="s" style="height:${x.s / max * 100}%"></i></div><span>${nomeMes(x.m)}</span></div>`).join('')}</div>
     <div class="hf-leg2"><span><i class="e"></i>Entradas</span><span><i class="s"></i>Saídas</span></div></div>`;
-  $('#hFin').innerHTML = `<div class="hf-graf">${rosca}${barras}</div>`;
+  $('#hFin').innerHTML = `<div class="hf-res"><div><span>Entrou no mês</span><b class="pos">${brl(ent)}</b></div><div><span>Saiu no mês</span><b class="neg">${brl(sai)}</b></div><div><span>A pagar</span><b>${brl(apagar)}</b></div></div><div class="hf-graf">${rosca}${barras}</div>`;
 }
 async function renderCadastrosHome(){
-  if (!AG.admin || !$('#hCad')) return;
+  const box = $('#hAdmin'); if (!box) return;
+  if (!AG.admin) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
   const { data, error } = await sb.rpc('listar_cadastros');
   if (error) { $('#hCad').innerHTML = '<div class="hempty">Não foi possível carregar as pessoas cadastradas.</div>'; return; }
   const P = data || [];
-  if ($('#hAdminN')) $('#hAdminN').textContent = `${P.length} conta${P.length === 1 ? '' : 's'}`;
+  $('#hAdminN').textContent = `${P.length} conta${P.length === 1 ? '' : 's'}`;
   const ag = { pendente:'Agenda: aguardando', aprovado:'Agenda: aprovada', recusado:'Agenda: recusada' };
   const quando = d => d ? new Date(d).toLocaleDateString('pt-BR', { day:'numeric', month:'short', year:'numeric' }) : 'nunca';
   $('#hCad').innerHTML = P.map(p => `<div class="hrow cad"><span class="cad-av" style="background:${corDe(p.id)}">${esc(iniciais(p.nome || '?'))}</span>
@@ -1789,170 +1783,7 @@ document.getElementById('viewInicio').addEventListener('click', async e => {
   const es = e.target.closest('[data-abrir-est]'); if (es) { E.atual = es.dataset.abrirEst; E.editando = false; return trocarAba('estudos'); }
   if (e.target.closest('#hCmd')) abrirComandos();
 });
-// ===== Assistente do Início (entende pedidos em português, sem custo) =====
-const BOT = { msgs: [] };
-const SUGESTOES = ['O que tenho pra hoje?', 'Tarefas atrasadas', 'Criar tarefa estudar SQL amanhã', 'Quanto gastei este mês?', 'Abrir concursos', 'Ajuda'];
-const semAcento = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-function botFala(html, extra = ''){ BOT.msgs.push({ de:'bot', html, extra }); renderBot(); }
-function renderBot(){
-  const box = $('#botMsgs'); if (!box) return;
-  box.innerHTML = BOT.msgs.map(m => `<div class="bm ${m.de}"><div class="bb">${m.html}${m.extra || ''}</div></div>`).join('');
-  $('#icBox').classList.toggle('conversa', BOT.msgs.length > 0);
-  box.scrollTop = box.scrollHeight;
-}
-function listaTarefasBot(ts, vazio){
-  if (!ts.length) return `<div class="bot-vazio">${vazio}</div>`;
-  const hoje = hojeISO();
-  return `<div class="bot-lista">${ts.slice(0, 10).map(t => `<div class="bot-t"><button class="hcheck" data-bfeito="${t.id}" title="Concluir">&#10003;</button><span class="grow" data-babrir="${t.id}">${esc(t.titulo)}</span><span class="hsub" style="${t.prazo && t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo ? (t.prazo < hoje ? 'atrasada · ' : '') + fmtData(t.prazo) + (t.hora ? ' ' + t.hora.slice(0, 5) : '') : esc(nomeStatus(t))}</span></div>`).join('')}${ts.length > 10 ? `<div class="hsub">e mais ${ts.length - 10}. <button class="lnk" data-bir="quadro">Ver no quadro</button></div>` : ''}</div>`;
-}
-function acharTarefa(trecho){
-  const q = semAcento(trecho).replace(/^(a|o|tarefa|de|da|do)\s+/g, '').trim(); if (!q) return [];
-  const abertas = S.tarefas.filter(t => t.status !== 'concluido');
-  const exato = abertas.filter(t => semAcento(t.titulo) === q); if (exato.length) return exato;
-  const contem = abertas.filter(t => semAcento(t.titulo).includes(q)); if (contem.length) return contem;
-  const pal = q.split(/\s+/).filter(w => w.length > 2);
-  return abertas.filter(t => pal.length && pal.every(w => semAcento(t.titulo).includes(w)));
-}
-const DESTINOS = [
-  [/concurso/, () => { trocarAba('vagas'); setTimeout(() => document.querySelector('[data-vm="concursos"]')?.click(), 50); return 'Concursos'; }],
-  [/vaga|emprego|curriculo/, () => (trocarAba('vagas'), 'Vagas')],
-  [/financ|dinheiro|gasto|lancamento|orcamento/, () => (trocarAba('financas'), 'Finanças')],
-  [/agenda|calendario|compromisso|evento/, () => (trocarAba('agenda'), 'Agenda')],
-  [/estud|caderno|faculdade/, () => (trocarAba('estudos'), 'Estudos')],
-  [/habito/, () => (trocarAba('habitos'), 'Hábitos')],
-  [/anota|nota/, () => (trocarAba('notas'), 'Anotações')],
-  [/quadro|kanban|tarefas?$/, () => (trocarAba('quadro'), 'Quadro')],
-  [/perfil|minha conta/, () => (abrirPerfil(), 'seu perfil')],
-  [/config|tema|aparencia|backup|ajuste/, () => (abrirConfig(), 'Configurações')],
-  [/novidade/, () => (mostrarNovidades(true), 'as novidades')],
-];
-const BOT_PREF = /^(por favor|por gentileza|pfv|pf|ei|ok|beleza|entao|tipo|assistente|eu|quero que (voce|vc)|gostaria que (voce|vc)|preciso que (voce|vc)|queria que (voce|vc)|quero|queria|gostaria de|voce pode|vc pode|voce poderia|vc poderia|voce consegue|vc consegue|pode|poderia|consegue|tem como|da pra|da para|me ajuda a|me ajude a|favor|agora|me)\s*,?\s+/;
-function limparPedido(txt){
-  let base = txt.trim().replace(/[?!.,]+$/g, '').trim(), n = semAcento(base);
-  if (n.length !== base.length) return { base, n };
-  for (let i = 0; i < 6; i++) {
-    const m = n.match(BOT_PREF); if (!m || m[0].length >= n.length) break;
-    n = n.slice(m[0].length); base = base.slice(m[0].length);
-  }
-  const suf = n.match(/,?\s+(por favor|pfv|pra mim|para mim|ai)$/); if (suf) { n = n.slice(0, -suf[0].length); base = base.slice(0, -suf[0].length); }
-  return { base: base.trim(), n: n.trim() };
-}
-async function criarTarefaBot(texto){
-  const r = interpretarRapida(texto); if (!r.titulo) return botFala('Qual é o nome da tarefa? Ex.: "criar tarefa pagar a internet amanhã".');
-  r.titulo = r.titulo.charAt(0).toUpperCase() + r.titulo.slice(1);
-  const ok = await salvarTarefa(null, { ...r, status:'a_fazer', quadro_id:S.quadroAtual, responsavel_id:S.eu.id });
-  return botFala(ok ? `Criei a tarefa <b>${esc(r.titulo)}</b>${r.prazo ? ' para ' + (r.prazo === hojeISO() ? 'hoje' : fmtData(r.prazo)) : ''}${r.hora ? ' às ' + r.hora.replace(':00', 'h') : ''}${r.prioridade !== 'media' ? ', prioridade ' + r.prioridade : ''}.` : 'Não consegui criar a tarefa agora. Tente de novo.', ok ? '<div><button class="lnk" data-bir="quadro">Ver no quadro</button></div>' : '');
-}
-async function botResponder(entrada){
-  const lp = limparPedido(entrada), txt = lp.base;
-  const t = lp.n, hoje = hojeISO();
-  const abertas = S.tarefas.filter(x => x.status !== 'concluido');
-  const dia = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + n); return isoLocal(d); };
-  let m;
-  if (!t) return;
-  if (/^(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(t) && t.split(' ').length <= 3) return botFala('Oi! Em que posso ajudar? Escreva "ajuda" para ver o que eu sei fazer.');
-  if (/^(ajuda|help|o que (voce|vc) (faz|sabe)|comandos)/.test(t)) return botFala(`Eu entendo pedidos como:<ul class="bot-ul">
-    <li>"o que tenho pra hoje?", "tarefas atrasadas", "tarefas da semana", "tarefas em andamento"</li>
-    <li>"buscar tarefa relatório"</li>
-    <li>"tenho que mandar um email pro chefe hoje às 21h", "lembrar de pagar a luz sexta", "criar tarefa estudar SQL dia 5 urgente"</li>
-    <li>"concluir relatório", "a tarefa relatório tá pronta", "mover relatório pra em andamento", "apagar tarefa relatório"</li>
-    <li>"quanto gastei este mês?", "qual meu saldo?"</li>
-    <li>"quantas vagas novas?", "concursos abertos"</li>
-    <li>"abrir vagas", "ir para finanças", "abrir configurações"</li></ul>`);
-  // Criar tarefa
-  const CRIA = /^((criar|crie|cria|adicionar|adicione|adiciona|anotar|anote|anota|agendar|agende|agenda|registrar|registre|registra|lembrar|lembre|lembra|lembre-me|nova|novo)(\s+(uma|um|a|o))?(\s+(tarefa|lembrete|atividade))?|(colocar|coloque|coloca|botar|bota|bote|incluir|inclua|inclui|por|poe|fazer|faz|faca|marcar|marca|marque)(\s+(uma|um))?\s+(tarefa|lembrete|atividade)|(tarefa|lembrete|nova tarefa))(\s+(de|para|pra|que|:))?[\s:]+(?=\S)/;
-  if ((m = t.match(CRIA)) && !/^(agenda|nova|novo|tarefa)$/.test(t)) return criarTarefaBot(txt.slice(m[0].length));
-  // "tenho que pagar a luz amanha", "preciso estudar SQL"
-  if ((m = t.match(/^(tenho que|tenho de|preciso|nao posso esquecer de|nao esquecer de|nao esquece de|nao me deixa esquecer de|vou ter que|devo)\s+(de\s+)?(?=\S)/)) && !/^(ver|saber|olhar|abrir|consultar|checar|conferir)\b/.test(t.slice(m[0].length))) return criarTarefaBot(txt.slice(m[0].length));
-  // Frase com horário que não é pergunta vira tarefa ("reunião com cliente amanhã às 15h")
-  if (interpretarRapida(txt).hora && !/\?/.test(entrada) && !/^(o que|oque|quais|qual|quantas|quantos|quando|tenho algo|tem algo|mostra|mostre|mostrar|ver|listar|lista)\b/.test(t)) return criarTarefaBot(txt);
-  // Excluir
-  if ((m = t.match(/^(apagar|apaga|apague|excluir|exclui|exclua|deletar|deleta|delete|remover|remove|remova|tirar|tira|tire)\s+(a\s+|o\s+)?(tarefa\s+)?(de\s+)?(.+)$/))) {
-    const ach = acharTarefa(m[5]);
-    if (!ach.length) return botFala(`Não achei tarefa aberta parecida com "${esc(m[5])}".`);
-    if (ach.length > 1) return botFala(`Achei ${ach.length} tarefas parecidas. Escreva um pedaço maior do nome.`, listaTarefasBot(ach, ''));
-    return botFala(`Quer mesmo excluir <b>${esc(ach[0].titulo)}</b>? Isso não dá para desfazer.`, `<div><button class="lnk" data-bexcluir="${ach[0].id}">Sim, excluir</button></div>`);
-  }
-  // Concluir ("a tarefa X ta feita")
-  if ((m = t.match(/^(a\s+|o\s+)?(tarefa\s+)?(.+?)\s+(esta|ta|ja esta|ja ta|foi)?\s*(feita|feito|concluida|concluido|pronta|pronto|finalizada|finalizado)$/)) && acharTarefa(m[3]).length) m = [0, 0, 0, 0, 0, m[3]];
-  else m = t.match(/^(concluir|conclui|conclua|finalizar|finaliza|finalize|terminar|termina|termine|terminei|fiz|acabei|ja fiz|feito|feita|marcar|marca|marque|da baixa em|dar baixa em)\s+(como\s+(feita|feito|concluida)\s+)?(a\s+|o\s+)?(tarefa\s+)?(de\s+)?(.+?)(\s+como\s+(feita|feito|concluida|concluido|pronta|pronto))?$/);
-  if (m && m.length > 7) m = [0, 0, 0, 0, 0, m[7]];
-  if (m) {
-    const ach = acharTarefa(m[5]);
-    if (!ach.length) return botFala(`Não achei tarefa aberta parecida com "${esc(m[5])}".`);
-    if (ach.length > 1) return botFala('Achei mais de uma. Toque no ✓ da que você quer concluir:', listaTarefasBot(ach, ''));
-    await moverTarefa(ach[0].id, 'concluido'); renderInicio();
-    return botFala(`Pronto, concluí <b>${esc(ach[0].titulo)}</b>.`);
-  }
-  // Mover
-  if ((m = t.match(/^(mover|mova|move|mudar|mude|muda|passar|passe|passa|colocar|coloque|coloca|jogar|jogue|joga|mandar|mande|manda|botar|bota|bote)\s+(a\s+|o\s+)?(tarefa\s+)?(.+?)\s+(para|pra|em|no|na|pro)\s+(a\s+|o\s+|coluna\s+)?(.+)$/))) { m[6] = m[7];
-    const ach = acharTarefa(m[4]);
-    if (!ach.length) return botFala(`Não achei tarefa aberta parecida com "${esc(m[4])}".`);
-    if (ach.length > 1) return botFala(`Achei ${ach.length} tarefas parecidas. Escreva um pedaço maior do nome.`, listaTarefasBot(ach, ''));
-    const cols = colsDo(ach[0].quadro_id), alvo = cols.find(c => semAcento(c.nome) === semAcento(m[6])) || cols.find(c => semAcento(c.nome).includes(semAcento(m[6])));
-    if (!alvo) return botFala(`Não achei a coluna "${esc(m[6])}". As colunas são: ${cols.map(c => esc(c.nome)).join(', ')}.`);
-    await moverTarefa(ach[0].id, alvo.id); renderInicio();
-    return botFala(`Movi <b>${esc(ach[0].titulo)}</b> para <b>${esc(alvo.nome)}</b>.`);
-  }
-  // Buscar tarefa
-  if ((m = t.match(/^(buscar|busca|busque|procurar|procura|procure|achar|acha|ache|encontrar|encontra|encontre|pesquisar|pesquisa|pesquise)\s+(a\s+)?(tarefas?\s+)?(sobre\s+|de\s+|com\s+)?(.+)$/)) && !/vaga|concurso/.test(t)) {
-    const q = semAcento(m[5]), ach = S.tarefas.filter(x => semAcento([x.titulo, x.descricao, (x.etiquetas || []).join(' ')].join(' ')).includes(q));
-    return botFala(`Encontrei ${ach.length} tarefa${ach.length === 1 ? '' : 's'} com "${esc(txt.trim().split(/\s+/).slice(-m[5].split(/\s+/).length).join(' ').replace(/[?!.]+$/, ''))}":`, listaTarefasBot(ach, 'Nenhuma.'));
-  }
-  // Consultas de tarefas
-  if (/tarefa|fazer|pendente|pendencia|hoje|amanha|semana|atrasad|andamento|prazo|afazer/.test(t) && !/vaga|concurso|gast|saldo|financ/.test(t)) {
-    if (/atrasad|vencid/.test(t)) { const l = abertas.filter(x => x.prazo && x.prazo < hoje).sort((a, b) => a.prazo.localeCompare(b.prazo)); return botFala(l.length ? `Você tem ${l.length} tarefa${l.length === 1 ? '' : 's'} atrasada${l.length === 1 ? '' : 's'}:` : 'Nenhuma tarefa atrasada.', listaTarefasBot(l, '')); }
-    if (/amanha/.test(t)) { const l = abertas.filter(x => x.prazo === dia(1)); return botFala(l.length ? `Para amanhã são ${l.length}:` : 'Nada marcado para amanhã.', listaTarefasBot(l, '')); }
-    if (/semana/.test(t)) { const l = abertas.filter(x => x.prazo && x.prazo <= dia(7)).sort((a, b) => a.prazo.localeCompare(b.prazo)); return botFala(l.length ? `Até ${fmtData(dia(7))} são ${l.length} tarefas (incluindo atrasadas):` : 'Nada com prazo nos próximos 7 dias.', listaTarefasBot(l, '')); }
-    if (/andamento/.test(t)) { const l = abertas.filter(x => x.status === 'em_andamento'); return botFala(l.length ? `Em andamento: ${l.length}` : 'Nenhuma tarefa em andamento.', listaTarefasBot(l, '')); }
-    if (/hoje|dia/.test(t)) { const l = abertas.filter(x => x.prazo && x.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo)); return botFala(l.length ? `Para hoje (com as atrasadas) são ${l.length}:` : 'Nada vencendo hoje. Quer ver as da semana?', listaTarefasBot(l, '')); }
-    const l = abertas.slice().sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999'));
-    return botFala(`Você tem ${l.length} tarefa${l.length === 1 ? '' : 's'} em aberto. As mais urgentes:`, listaTarefasBot(l, 'Nenhuma tarefa em aberto.'));
-  }
-  // Finanças
-  if (/gast|saldo|financ|dinheiro|entrou|recebi|pagar|conta/.test(t) && !/^(abrir|abre|abra|ir|vai|va|ver|mostrar|mostra|mostre|leva|me leva|entrar|entra|acessar|acessa)\b/.test(t)) {
-    const ini = hoje.slice(0, 7) + '-01', fim = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
-    const { data } = await sb.from('lancamentos').select('tipo,valor,pago,categoria').gte('data', ini).lte('data', fim);
-    const L = data || [], soma = f => L.filter(f).reduce((a, l) => a + Number(l.valor), 0);
-    const ent = soma(l => l.tipo === 'entrada'), sai = soma(l => l.tipo === 'saida'), ap = soma(l => l.tipo === 'saida' && !l.pago);
-    const pc = {}; L.filter(l => l.tipo === 'saida').forEach(l => pc[l.categoria] = (pc[l.categoria] || 0) + Number(l.valor));
-    const top = Object.entries(pc).sort((a, b) => b[1] - a[1])[0];
-    return botFala(`Neste mês entrou <b>${brl(ent)}</b> e saiu <b>${brl(sai)}</b>, saldo de <b>${brl(ent - sai)}</b>.${ap ? ` Ainda falta pagar ${brl(ap)}.` : ''}${top ? ` O maior gasto é com ${esc(CATS.saida[top[0]] || top[0])} (${brl(top[1])}).` : ''}`, '<div><button class="lnk" data-bir="financas">Abrir Finanças</button></div>');
-  }
-  // Vagas e concursos
-  if (/concurso/.test(t) && !/^(abrir|abre|abra|ir|vai|va|ver|mostrar|mostra|mostre|leva|me leva|entrar|entra|acessar|acessa)\b/.test(t)) {
-    const { data } = await sb.from('concursos').select('orgao,uf,inscricoes_inicio,inscricoes_fim,situacao');
-    const ab = (data || []).filter(c => c.situacao !== 'encerrado' && (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje));
-    const fecham = ab.filter(c => c.inscricoes_fim && c.inscricoes_fim <= dia(7));
-    return botFala(`${ab.length} concurso${ab.length === 1 ? '' : 's'} com inscrição aberta (${ab.filter(c => c.uf === 'DF').length} no DF, ${ab.filter(c => c.uf === 'GO').length} em GO).${fecham.length ? ` ${fecham.length} fecha${fecham.length === 1 ? '' : 'm'} nos próximos 7 dias.` : ''}`, '<div><button class="lnk" data-bconc="1">Abrir Concursos</button></div>');
-  }
-  if (/vaga|emprego|curriculo|entrevista/.test(t) && !/^(abrir|abre|abra|ir|vai|va|ver|mostrar|mostra|mostre|leva|me leva|entrar|entra|acessar|acessa)\b/.test(t)) {
-    const { data } = await sb.from('vagas').select('status,setor');
-    const L = data || [], novas = L.filter(v => v.status === 'nova');
-    const ps = {}; novas.forEach(v => ps[v.setor || 'Outros'] = (ps[v.setor || 'Outros'] || 0) + 1);
-    const tops = Object.entries(ps).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${esc(k)} (${v})`).join(', ');
-    return botFala(`Você tem <b>${novas.length}</b> vaga${novas.length === 1 ? '' : 's'} para ver${tops ? `, principalmente em ${tops}` : ''}. Currículos enviados: ${L.filter(v => ['enviado','entrevista','recusado'].includes(v.status)).length}. Entrevistas: ${L.filter(v => v.status === 'entrevista').length}.`, '<div><button class="lnk" data-bir="vagas">Abrir Vagas</button></div>');
-  }
-  // Navegar
-  const d = DESTINOS.find(([re]) => re.test(t));
-  if (d) { const nome = d[1](); return botFala(`Abri ${esc(nome)} para você.`); }
-  return botFala(`Não entendi esse pedido. Quer que eu crie uma tarefa com esse texto?`, `<div class="bot-acoes"><button class="lnk" data-bcriar="${esc(txt)}">Criar tarefa "${esc(txt.length > 40 ? txt.slice(0, 40) + '…' : txt)}"</button></div><div class="bot-vazio">Você também pode pedir coisas como "o que tenho pra hoje?", "lembrar de pagar a internet amanhã", "concluir relatório" ou "abrir vagas". Escreva "ajuda" para ver tudo.</div>`);
-}
-document.getElementById('botForm').addEventListener('submit', e => {
-  e.preventDefault(); const v = $('#botIn').value.trim(); if (!v) return;
-  BOT.msgs.push({ de:'eu', html: esc(v) }); renderBot(); $('#botIn').value = '';
-  botResponder(v).catch(() => botFala('Algo deu errado aqui. Tente de novo.'));
-});
-document.getElementById('botLimpar').onclick = () => { BOT.msgs = []; renderBot(); $('#botIn').focus(); };
-document.getElementById('icBox').addEventListener('click', async e => {
-  const sg = e.target.closest('[data-sug]'); if (sg) { $('#botIn').value = sg.dataset.sug; return $('#botForm').requestSubmit(); }
-  const f = e.target.closest('[data-bfeito]'); if (f) { const t = S.tarefas.find(x => x.id === f.dataset.bfeito); await moverTarefa(f.dataset.bfeito, 'concluido'); renderInicio(); f.closest('.bot-t').classList.add('feita'); return botFala(`Concluí <b>${esc(t?.titulo || '')}</b>.`); }
-  const cr = e.target.closest('[data-bcriar]'); if (cr) { cr.disabled = true; return criarTarefaBot(cr.dataset.bcriar); }
-  const ex = e.target.closest('[data-bexcluir]'); if (ex) { const tt = S.tarefas.find(x => x.id === ex.dataset.bexcluir); ex.disabled = true; await excluirTarefa(ex.dataset.bexcluir); return botFala(`Excluí <b>${esc(tt?.titulo || 'a tarefa')}</b>.`); }
-  const ab = e.target.closest('[data-babrir]'); if (ab) return abrirTarefa(S.tarefas.find(x => x.id === ab.dataset.babrir));
-  const ir = e.target.closest('[data-bir]'); if (ir) { e.stopPropagation(); return trocarAba(ir.dataset.bir); }
-  const cc = e.target.closest('[data-bconc]'); if (cc) { trocarAba('vagas'); setTimeout(() => document.querySelector('[data-vm="concursos"]')?.click(), 50); }
-});
+const semAcento = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Tarefa rápida: "texto hoje|amanhã|dd/mm !alta|!baixa #etiqueta"
 function interpretarRapida(txt){
@@ -1993,7 +1824,7 @@ $('#hQuick').addEventListener('submit', async e => {
   const v = $('#hQuickIn').value.trim(); if (!v) return;
   const r = interpretarRapida(v); if (!r.titulo) return;
   const ok = await salvarTarefa(null, { ...r, status:'a_fazer', quadro_id:S.quadroAtual, responsavel_id:S.eu.id });
-  if (ok) { $('#hQuickIn').value = ''; toast('Tarefa criada' + (r.prazo ? ' para ' + fmtData(r.prazo) : '')); renderHoje(); }
+  if (ok) { $('#hQuickIn').value = ''; toast('Tarefa criada' + (r.prazo ? ' para ' + fmtData(r.prazo) : '')); renderInicio(); }
 });
 
 // ===== Hábitos =====
@@ -2207,8 +2038,6 @@ function abrirConfig(modo){
         <div class="cfg-sec"><details class="cfg-termos"><summary>Ler os termos de serviço</summary><div class="lg-ttxt-cfg">${$('#termosOv .lg-ttxt')?.innerHTML || ''}</div></details></div>
       </div>
       ${AG.admin ? `<div class="cfg-pg hidden" data-pagina="adm" data-titulo="Administração">
-        <div class="cfg-sec"><h4>Pessoas cadastradas <span class="hsub" id="hAdminN"></span></h4><div id="hCad" class="cad-lista"><div class="meta">Carregando...</div></div></div>
-        <hr class="cfg-hr">
 <div class="cfg-sec"><h4>Acesso ao Google Agenda${AG.pendentes.length ? ` <span class="ped-n">${AG.pendentes.length}</span>` : ''}</h4>
         <div class="meta">Quem cria conta pede acesso automaticamente. Aprovado aqui, a pessoa consegue conectar. Lembre de incluir o e-mail dela como testador no Google Cloud.</div>
         <div class="ped-lista" id="cPedidos">${htmlPedidosAgenda()}</div></div>
@@ -2228,7 +2057,6 @@ function abrirConfig(modo){
   };
   $('#modalRoot').querySelector('[data-pagina="menu"]').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) irPg(b.dataset.pg); });
   $('#cVoltar').onclick = () => irPg('menu');
-  if (AG.admin) renderCadastrosHome();
   $('#cSair').onclick = () => { fecharModal(); sb.auth.signOut(); };
   if (modo === 'perfil') {
     irPg('conta'); $('#cVoltar').classList.add('hidden');
@@ -2368,7 +2196,6 @@ async function carregarFin(){
   const o = await sb.from('orcamentos').select('*'); F.orc = o.data || [];
   renderFin();
   carregarFinExtras();
-  carregarGraficosFin();
 }
 function renderFin(){
   const soma = f => F.lista.filter(f).reduce((a, l) => a + Number(l.valor), 0);
@@ -3397,7 +3224,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 (function(){ const a = new URLSearchParams(location.search).get('aba'); if (a) { const ir = () => S.eu ? trocarAba(a) : setTimeout(ir, 300); ir(); history.replaceState(null, '', location.pathname); } })();
 
 // ===== Navegação de celular (barra inferior, menu Mais e botão +) =====
-const FAB = { quadro: () => abrirTarefa(null), financas: () => abrirLanc(null, 'saida'),
+const FAB = { inicio: () => abrirTarefa(null), quadro: () => abrirTarefa(null), financas: () => abrirLanc(null, 'saida'),
   estudos: () => novaPagina(), habitos: () => editarHabito(null), notas: () => abrirNota(), vagas: () => $('#vagNova').click() };
 $('#fab').onclick = () => FAB[S.aba]?.();
 $('#fab').classList.toggle('hidden', !FAB[S.aba]);
@@ -3414,6 +3241,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.5', data:'29/11/2026', titulo:'Início de volta', itens:[
+    'O assistente saiu e o Início voltou a mostrar as tarefas de hoje, o resumo de finanças com gráficos e as vagas que você ainda não viu.',
+    'As tarefas continuam podendo ter horário.',
+  ]},
   { versao:'3.4', data:'29/11/2026', titulo:'Assistente entende melhor', itens:[
     'Pode escrever do seu jeito: "tenho que mandar um email pro chefe hoje às 21h" ou "me lembra de ligar pro dentista sexta às 10h" já viram tarefa.',
     'Tarefas agora podem ter horário, que aparece no quadro e dá para mudar na tarefa.',
