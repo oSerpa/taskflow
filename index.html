@@ -828,6 +828,11 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .ga-val{font-weight:600}
 .ga-bt{display:flex;gap:6px}.ga-bt .btn{height:30px;padding:0 10px;font-size:12.5px}
 @media (max-width:700px){.ga-row{grid-template-columns:64px 1fr auto}.ga-bt{grid-column:2 / span 2;justify-content:flex-start}#finNav{overflow-x:auto}#finNav button{white-space:nowrap}}
+.hoje-q{margin-bottom:14px}
+#viewInicio .bot{height:calc(100dvh - 240px);min-height:380px;display:flex;flex-direction:column}
+#viewInicio .bot .bot-msgs{flex:1;max-height:none;min-height:0}
+@media (max-width:700px){#viewInicio .bot{height:calc(100dvh - 330px - env(safe-area-inset-bottom));min-height:300px}}
+.cad-lista .hrow.cad{padding:8px 0;border-top:1px solid var(--line)}.cad-lista .hrow.cad:first-child{border-top:0}
 </style>
 </head>
 <body>
@@ -916,21 +921,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   <main class="wrap" id="viewInicio">
     <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
       <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
-    <div class="hstats">
-      <button class="hstat" data-ir="quadro"><span>Tarefas para hoje</span><b id="hsTar">0</b><small id="hsTarSub"></small></button>
-      <button class="hstat" data-ir="financas"><span>Saldo do mês</span><b id="hsSaldo">R$ 0,00</b><small id="hsSaldoSub"></small></button>
-      <button class="hstat" data-ir="vagas"><span>Vagas que você não viu</span><b id="hsVagas">0</b><small id="hsVagasSub"></small></button>
-    </div>
     <div class="home">
       <section class="hcard span2 bot"><div class="hcard-h"><h3>Assistente</h3><button class="lnk" id="botLimpar">Limpar conversa</button></div>
         <div class="bot-msgs" id="botMsgs"></div>
         <div class="bot-sug" id="botSug"></div>
         <form class="bot-form" id="botForm"><input class="input" id="botIn" autocomplete="off" placeholder="Pergunte ou peça algo. Ex.: o que tenho pra hoje?"><button class="btn primary" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
       </section>
-      <section class="hcard span2"><div class="hcard-h"><h3>Tarefas de hoje</h3><button class="lnk" data-ir="quadro">Ver quadro</button></div><div id="hTarefas"></div>
-        <form id="hQuick" class="quick"><input class="input" id="hQuickIn" placeholder="Adicionar tarefa rápida e apertar Enter (ex.: Estudar SQL amanhã !alta)"></form></section>
-      <section class="hcard span2"><div class="hcard-h"><h3>Finanças</h3><button class="lnk" data-ir="financas">Abrir</button></div><div id="hFin" class="hfin"></div></section>
-      <section class="hcard span2 hidden" id="hAdmin"><div class="hcard-h"><h3>Pessoas cadastradas</h3><span class="hsub" id="hAdminN"></span></div><div id="hCad"></div></section>
     </div>
   </main>
 
@@ -954,6 +950,8 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Nova tarefa
       </button>
     </div>
+    <section class="hcard hoje-q" id="qHoje"><div class="hcard-h"><h3>Tarefas de hoje</h3><span class="hsub" id="qHojeN"></span></div><div id="hTarefas"></div>
+      <form id="hQuick" class="quick"><input class="input" id="hQuickIn" placeholder="Adicionar tarefa rápida e apertar Enter (ex.: Estudar SQL amanhã !alta)"></form></section>
     <div class="board" id="board"></div>
   </main>
 
@@ -1000,6 +998,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <div class="fin-card"><span>Saldo do mês</span><b class="mono" id="fSaldo">R$ 0,00</b></div>
       <div class="fin-card"><span>A pagar</span><b class="mono" id="fPend">R$ 0,00</b></div>
     </div>
+    <section class="panel" style="margin-bottom:14px"><div class="panel-h"><h3>Gráficos</h3></div><div id="hFin" class="hfin" style="padding:12px 16px 16px"></div></section>
     <div class="fin-grid">
       <section class="panel">
         <div class="panel-h"><h3>Lançamentos</h3><span class="sp"></span>
@@ -1445,7 +1444,7 @@ async function excluirTarefa(id){
 }
 
 // ===== Render =====
-function renderTudo(){ renderTopo(); renderPessoas(); renderQuadro(); if (S.aba === 'inicio') renderInicio(); }
+function renderTudo(){ renderTopo(); renderPessoas(); renderQuadro(); renderHoje(); if (S.aba === 'inicio') renderInicio(); }
 
 function renderTopo(){
   $('#meAv').innerHTML = avatar(S.eu);
@@ -1712,49 +1711,38 @@ async function renderInicio(){
   $('#hSaud').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${S.eu.nome.split(' ')[0]}`;
   const d = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
   $('#hData').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+  if (!BOT.msgs.length || !$('#botMsgs').innerHTML) renderBot();
+}
+// Tarefas de hoje (fica no Quadro)
+function renderHoje(){
+  if (!$('#hTarefas') || !S.eu) return;
   const hoje = hojeISO();
-  const abertas = S.tarefas.filter(t => t.status !== 'concluido');
-  const doDia = abertas.filter(t => t.prazo && t.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo));
-  const andamento = abertas.filter(t => t.status === 'em_andamento' && !doDia.includes(t));
-  const lista = doDia.slice(0, 12);
+  const doDia = S.tarefas.filter(t => t.status !== 'concluido' && t.prazo && t.prazo <= hoje).sort((a, b) => a.prazo.localeCompare(b.prazo));
   const qn = id => S.quadros.length > 1 ? (S.quadros.find(q => q.id === id)?.nome || '') : '';
-  $('#hTarefas').innerHTML = lista.length ? lista.map(t => `<div class="hrow"><button class="hcheck" data-feito="${t.id}" title="Concluir">&#10003;</button>
+  const atras = doDia.filter(t => t.prazo < hoje).length;
+  $('#qHojeN').textContent = doDia.length ? `${doDia.length} para hoje${atras ? `, ${atras} atrasada${atras === 1 ? '' : 's'}` : ''}` : '';
+  $('#hTarefas').innerHTML = doDia.length ? doDia.slice(0, 12).map(t => `<div class="hrow"><button class="hcheck" data-feito="${t.id}" title="Concluir">&#10003;</button>
       <span class="grow" data-abrir-t="${t.id}" style="cursor:pointer">${esc(t.titulo)}</span>
       ${qn(t.quadro_id) ? `<span class="hsub">${esc(qn(t.quadro_id))}</span>` : ''}
-      <span class="mono" style="${t.prazo && t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo ? (t.prazo < hoje ? 'atrasada' : 'hoje') : 'em andamento'}</span></div>`).join('')
-    : '<div class="hempty">Nada vencendo hoje. Aproveite para adiantar algo ou descansar.</div>';
-  if (!BOT.msgs.length || !$('#botMsgs').innerHTML) renderBot();
-  $('#hsTar').textContent = doDia.length;
-  const atras = doDia.filter(t => t.prazo < hoje).length;
-  $('#hsTarSub').textContent = atras ? `${atras} atrasada${atras === 1 ? '' : 's'}` : doDia.length ? 'tudo dentro do prazo' : 'nada vencendo hoje';
-  // Finanças: últimos 6 meses
+      <span class="mono" style="${t.prazo < hoje ? 'color:var(--danger)' : ''}">${t.prazo < hoje ? 'atrasada' : 'hoje'}</span></div>`).join('')
+    : '<div class="hempty">Nada vencendo hoje.</div>';
+}
+document.getElementById('qHoje').addEventListener('click', async e => {
+  const f = e.target.closest('[data-feito]'); if (f) { await moverTarefa(f.dataset.feito, 'concluido'); toast('Tarefa concluída'); return renderHoje(); }
+  const t = e.target.closest('[data-abrir-t]'); if (t) return abrirTarefa(S.tarefas.find(x => x.id === t.dataset.abrirT));
+});
+// Gráficos de Finanças (últimos 6 meses)
+async function carregarGraficosFin(){
   const ini6 = new Date(); ini6.setDate(1); ini6.setMonth(ini6.getMonth() - 5);
   const fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
-  const [fin, vag, conc, agd] = await Promise.all([
-    sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(ini6)).lte('data', fimMes),
-    sb.from('vagas').select('id,status,encontrada_em').eq('status', 'nova'),
-    sb.from('concursos').select('id,situacao,inscricoes_inicio,inscricoes_fim'),
-    sb.from('gastos_agendados').select('*')
-  ]);
-  renderFinHome(fin.data || [], hoje);
-  { const fimM = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0)), d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
-    const gs = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimM).map(() => Number(g.valor)));
-    const tot = gs.reduce((a, v) => a + v, 0);
-    if (tot) $('#hFin .hf-res')?.insertAdjacentHTML('beforeend', `<div class="hf-guardar" data-ir-ga="1"><span>Guardar este mês</span><b>${brl(tot)}</b></div>`); }
-  const VN = vag.data || [];
-  const desdeOntem = VN.filter(v => v.encontrada_em >= new Date(Date.now() - 864e5).toISOString()).length;
-  const CA = (conc.data || []).filter(c => (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje) && c.situacao !== 'encerrado').length;
-  $('#hsVagas').textContent = VN.length;
-  $('#hsVagasSub').textContent = [desdeOntem ? `${desdeOntem} nas últimas 24 h` : '', CA ? `${CA} concurso${CA === 1 ? '' : 's'} com inscrição aberta` : ''].filter(Boolean).join(' · ') || 'nenhuma nova';
-  renderCadastrosHome();
+  const { data } = await sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(ini6)).lte('data', fimMes);
+  renderFinHome(data || [], hojeISO());
 }
 const CORES_GRAF = ['#7c6cff','#22c55e','#f97316','#3b82f6','#ec4899','#eab308','#14b8a6','#ef4444','#8b5cf6','#64748b'];
 function renderFinHome(L, hoje){
   const mes = hoje.slice(0, 7);
   const doMes = L.filter(l => l.data.slice(0, 7) === mes), soma = (arr, f) => arr.filter(f).reduce((a, l) => a + Number(l.valor), 0);
   const ent = soma(doMes, l => l.tipo === 'entrada'), sai = soma(doMes, l => l.tipo === 'saida'), apagar = soma(doMes, l => l.tipo === 'saida' && !l.pago);
-  $('#hsSaldo').textContent = brl(ent - sai); $('#hsSaldo').className = ent - sai >= 0 ? 'pos' : 'neg';
-  $('#hsSaldoSub').textContent = apagar ? `${brl(apagar)} a pagar` : `entrou ${brl(ent)} · saiu ${brl(sai)}`;
   if (!L.length) { $('#hFin').innerHTML = '<div class="hempty">Nenhum lançamento ainda. Cadastre entradas e saídas na aba Finanças para ver os gráficos aqui.</div>'; return; }
   // Rosca: gastos do mês por categoria
   const porCat = {}; doMes.filter(l => l.tipo === 'saida').forEach(l => porCat[l.categoria || 'outros'] = (porCat[l.categoria || 'outros'] || 0) + Number(l.valor));
@@ -1772,16 +1760,14 @@ function renderFinHome(L, hoje){
   const nomeMes = m => new Date(m + '-15').toLocaleDateString('pt-BR', { month:'short' }).replace('.', '');
   const barras = `<div class="hf-barras"><div class="hf-tit">Entradas e saídas, últimos 6 meses</div><div class="hf-cols">${serie.map(x => `<div class="hf-col" title="${nomeMes(x.m)}: entrou ${brl(x.e)}, saiu ${brl(x.s)}"><div class="hf-par"><i class="e" style="height:${x.e / max * 100}%"></i><i class="s" style="height:${x.s / max * 100}%"></i></div><span>${nomeMes(x.m)}</span></div>`).join('')}</div>
     <div class="hf-leg2"><span><i class="e"></i>Entradas</span><span><i class="s"></i>Saídas</span></div></div>`;
-  $('#hFin').innerHTML = `<div class="hf-res"><div><span>Entrou no mês</span><b class="pos">${brl(ent)}</b></div><div><span>Saiu no mês</span><b class="neg">${brl(sai)}</b></div><div><span>A pagar</span><b>${brl(apagar)}</b></div></div><div class="hf-graf">${rosca}${barras}</div>`;
+  $('#hFin').innerHTML = `<div class="hf-graf">${rosca}${barras}</div>`;
 }
 async function renderCadastrosHome(){
-  const box = $('#hAdmin'); if (!box) return;
-  if (!AG.admin) { box.classList.add('hidden'); return; }
-  box.classList.remove('hidden');
+  if (!AG.admin || !$('#hCad')) return;
   const { data, error } = await sb.rpc('listar_cadastros');
   if (error) { $('#hCad').innerHTML = '<div class="hempty">Não foi possível carregar as pessoas cadastradas.</div>'; return; }
   const P = data || [];
-  $('#hAdminN').textContent = `${P.length} conta${P.length === 1 ? '' : 's'}`;
+  if ($('#hAdminN')) $('#hAdminN').textContent = `${P.length} conta${P.length === 1 ? '' : 's'}`;
   const ag = { pendente:'Agenda: aguardando', aprovado:'Agenda: aprovada', recusado:'Agenda: recusada' };
   const quando = d => d ? new Date(d).toLocaleDateString('pt-BR', { day:'numeric', month:'short', year:'numeric' }) : 'nunca';
   $('#hCad').innerHTML = P.map(p => `<div class="hrow cad"><span class="cad-av" style="background:${corDe(p.id)}">${esc(iniciais(p.nome || '?'))}</span>
@@ -1950,7 +1936,7 @@ $('#hQuick').addEventListener('submit', async e => {
   const v = $('#hQuickIn').value.trim(); if (!v) return;
   const r = interpretarRapida(v); if (!r.titulo) return;
   const ok = await salvarTarefa(null, { ...r, status:'a_fazer', quadro_id:S.quadroAtual, responsavel_id:S.eu.id });
-  if (ok) { $('#hQuickIn').value = ''; toast('Tarefa criada' + (r.prazo ? ' para ' + fmtData(r.prazo) : '')); renderInicio(); }
+  if (ok) { $('#hQuickIn').value = ''; toast('Tarefa criada' + (r.prazo ? ' para ' + fmtData(r.prazo) : '')); renderHoje(); }
 });
 
 // ===== Hábitos =====
@@ -2164,6 +2150,8 @@ function abrirConfig(modo){
         <div class="cfg-sec"><details class="cfg-termos"><summary>Ler os termos de serviço</summary><div class="lg-ttxt-cfg">${$('#termosOv .lg-ttxt')?.innerHTML || ''}</div></details></div>
       </div>
       ${AG.admin ? `<div class="cfg-pg hidden" data-pagina="adm" data-titulo="Administração">
+        <div class="cfg-sec"><h4>Pessoas cadastradas <span class="hsub" id="hAdminN"></span></h4><div id="hCad" class="cad-lista"><div class="meta">Carregando...</div></div></div>
+        <hr class="cfg-hr">
 <div class="cfg-sec"><h4>Acesso ao Google Agenda${AG.pendentes.length ? ` <span class="ped-n">${AG.pendentes.length}</span>` : ''}</h4>
         <div class="meta">Quem cria conta pede acesso automaticamente. Aprovado aqui, a pessoa consegue conectar. Lembre de incluir o e-mail dela como testador no Google Cloud.</div>
         <div class="ped-lista" id="cPedidos">${htmlPedidosAgenda()}</div></div>
@@ -2183,6 +2171,7 @@ function abrirConfig(modo){
   };
   $('#modalRoot').querySelector('[data-pagina="menu"]').addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b) irPg(b.dataset.pg); });
   $('#cVoltar').onclick = () => irPg('menu');
+  if (AG.admin) renderCadastrosHome();
   $('#cSair').onclick = () => { fecharModal(); sb.auth.signOut(); };
   if (modo === 'perfil') {
     irPg('conta'); $('#cVoltar').classList.add('hidden');
@@ -2322,6 +2311,7 @@ async function carregarFin(){
   const o = await sb.from('orcamentos').select('*'); F.orc = o.data || [];
   renderFin();
   carregarFinExtras();
+  carregarGraficosFin();
 }
 function renderFin(){
   const soma = f => F.lista.filter(f).reduce((a, l) => a + Number(l.valor), 0);
@@ -3350,7 +3340,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 (function(){ const a = new URLSearchParams(location.search).get('aba'); if (a) { const ir = () => S.eu ? trocarAba(a) : setTimeout(ir, 300); ir(); history.replaceState(null, '', location.pathname); } })();
 
 // ===== Navegação de celular (barra inferior, menu Mais e botão +) =====
-const FAB = { inicio: () => abrirTarefa(null), quadro: () => abrirTarefa(null), financas: () => abrirLanc(null, 'saida'),
+const FAB = { quadro: () => abrirTarefa(null), financas: () => abrirLanc(null, 'saida'),
   estudos: () => novaPagina(), habitos: () => editarHabito(null), notas: () => abrirNota(), vagas: () => $('#vagNova').click() };
 $('#fab').onclick = () => FAB[S.aba]?.();
 $('#fab').classList.toggle('hidden', !FAB[S.aba]);
@@ -3367,6 +3357,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.2', data:'29/11/2026', titulo:'Início só com o assistente', itens:[
+    'O Início agora tem só o assistente, em tela maior.',
+    'As tarefas de hoje ficaram no topo do Quadro, os gráficos foram para a Visão geral de Finanças e a lista de pessoas cadastradas está em Configurações > Administração.',
+  ]},
   { versao:'3.1', data:'29/11/2026', titulo:'Gastos agendados', itens:[
     'Em Finanças, a nova aba Gastos agendados guarda as contas e despesas que ainda vão chegar, com data e valor, e que podem repetir todo mês ou todo ano.',
     'Ela mostra quanto guardar neste mês, nos próximos 30 dias e 3 meses, quanto separar por semana e o total de cada mês.',
