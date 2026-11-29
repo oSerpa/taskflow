@@ -864,6 +864,53 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .cfg-pg .cfg-termos{padding-top:2px}
 .cfg-modal .modal-b{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 @media (max-width:700px){.cfg-pg .cfg-sec{padding:14px}.cfg-pg:not(.hidden){gap:14px}}
+/* Início reorganizado */
+#viewInicio .head{align-items:flex-end;margin-bottom:18px}
+#viewInicio .hstats{gap:16px;margin-bottom:16px}
+#viewInicio .hstat{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic ic" "tx tx" "val val";row-gap:10px;padding:18px;border-radius:var(--r,16px);background:var(--surface);transition:border-color .15s,transform .15s}
+#viewInicio .hstat:hover{transform:translateY(-1px)}
+#viewInicio .hs-ic{grid-area:ic;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+#viewInicio .hs-ic svg,#viewInicio .hc-ic svg{width:18px;height:18px}
+#viewInicio .hs-tx{grid-area:tx;display:flex;flex-direction:column;gap:2px;min-width:0}
+#viewInicio .hs-tx span{font-size:13px;color:var(--muted)}
+#viewInicio .hs-tx small{font-size:12px;color:var(--muted);order:2}
+#viewInicio .hstat b{grid-area:val;font-size:28px;line-height:1.1}
+#viewInicio .hstat{grid-template-areas:"ic ic" "val val" "tx tx"}
+#viewInicio .home{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+#viewInicio .hcard{padding:18px;gap:12px;border-radius:var(--r,16px);background:var(--surface);min-height:0}
+#viewInicio .hcard.span2{grid-column:auto;grid-row:auto}
+#viewInicio .hc-adm{grid-column:1 / -1 !important}
+#viewInicio .hcard-h{margin-bottom:2px}
+#viewInicio .hcard-h h3{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;color:var(--ink)}
+#viewInicio .hc-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+#viewInicio .hc-ic svg{width:16px;height:16px}
+#viewInicio .hrow{padding:11px 2px;font-size:14px}
+#viewInicio .quick{margin-top:6px}
+#viewInicio .quick .input{height:44px}
+#viewInicio .hf-res{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:6px}
+#viewInicio .hf-res>div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;gap:2px}
+#viewInicio .hf-graf{grid-template-columns:1fr;gap:20px}
+#viewInicio .hf-rosca,#viewInicio .hf-barras{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px}
+#viewInicio .hf-cols{height:110px}
+#viewInicio .hc-adm #hCad{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+#viewInicio .hc-adm .hrow.cad{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2)}
+#viewInicio .hc-adm .cad-info{padding-left:42px;width:100%;align-items:flex-start;text-align:left}
+@media (max-width:1100px){#viewInicio .home{grid-template-columns:1fr}}
+@media (max-width:700px){
+  #viewInicio .head h1{font-size:22px !important}
+  #viewInicio #hCmd{width:auto;padding:0 12px}
+  #viewInicio .head{flex-wrap:nowrap;align-items:center;margin-bottom:16px}
+  #viewInicio .hstats{grid-template-columns:1fr;gap:10px}
+  #viewInicio .hstats .hstat:last-child{grid-column:auto}
+  #viewInicio .hstat{grid-template-columns:auto 1fr auto;grid-template-areas:"ic tx val";align-items:center;column-gap:12px;row-gap:0;padding:14px}
+  #viewInicio .hstat b{font-size:20px;text-align:right}
+  #viewInicio .hcard{padding:16px}
+  #viewInicio .hc-adm #hCad{grid-template-columns:1fr}
+  #viewInicio .hf-res{grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+  #viewInicio .hf-res>div{padding:9px 10px}
+  #viewInicio .hf-res b{font-size:14px}
+  #viewInicio .hf-res span{font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -954,15 +1001,15 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
     <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
       <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
     <div class="hstats">
-      <button class="hstat" data-ir="quadro"><span>Tarefas para hoje</span><b id="hsTar">0</b><small id="hsTarSub"></small></button>
-      <button class="hstat" data-ir="financas"><span>Saldo do mês</span><b id="hsSaldo">R$ 0,00</b><small id="hsSaldoSub"></small></button>
-      <button class="hstat" data-ir="vagas"><span>Vagas que você não viu</span><b id="hsVagas">0</b><small id="hsVagasSub"></small></button>
+      <button class="hstat" data-ir="quadro"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="hs-tx"><span>Tarefas para hoje</span><small id="hsTarSub"></small></span><b id="hsTar">0</b></button>
+      <button class="hstat" data-ir="financas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="hs-tx"><span>Saldo do mês</span><small id="hsSaldoSub"></small></span><b id="hsSaldo">R$ 0,00</b></button>
+      <button class="hstat" data-ir="vagas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span><span class="hs-tx"><span>Vagas que você não viu</span><small id="hsVagasSub"></small></span><b id="hsVagas">0</b></button>
     </div>
     <div class="home">
-      <section class="hcard span2"><div class="hcard-h"><h3>Tarefas de hoje</h3><button class="lnk" data-ir="quadro">Ver quadro</button></div><div id="hTarefas"></div>
+      <section class="hcard span2 hc-tar"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Tarefas de hoje</h3><button class="lnk" data-ir="quadro">Ver quadro</button></div><div id="hTarefas"></div>
         <form id="hQuick" class="quick"><input class="input" id="hQuickIn" placeholder="Adicionar tarefa rápida e apertar Enter (ex.: Estudar SQL amanhã !alta)"></form></section>
-      <section class="hcard span2"><div class="hcard-h"><h3>Finanças</h3><button class="lnk" data-ir="financas">Abrir</button></div><div id="hFin" class="hfin"></div></section>
-      <section class="hcard span2 hidden" id="hAdmin"><div class="hcard-h"><h3>Pessoas cadastradas</h3><span class="hsub" id="hAdminN"></span></div><div id="hCad"></div></section>
+      <section class="hcard span2 hc-fin"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>Finanças</h3><button class="lnk" data-ir="financas">Abrir</button></div><div id="hFin" class="hfin"></div></section>
+      <section class="hcard span2 hidden hc-adm" id="hAdmin"><div class="hcard-h"><h3><span class="hc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Pessoas cadastradas</h3><span class="hsub" id="hAdminN"></span></div><div id="hCad"></div></section>
     </div>
   </main>
 
@@ -3364,6 +3411,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.4', data:'29/11/2026', titulo:'Início reorganizado', itens:[
+    'O Início ganhou cartões com ícones e mais espaço. No computador, tarefas de hoje e finanças ficam lado a lado; no celular, os três números viraram uma lista fácil de ler.',
+  ]},
   { versao:'4.3', data:'29/11/2026', titulo:'Vagas para todo mundo', itens:[
     'Agora todas as contas recebem as vagas e os concursos da busca automática. Cada pessoa marca, descarta e exclui as próprias vagas sem afetar as dos outros.',
     'Quem não quiser receber pode desligar em Vagas, no botão de horários.',
