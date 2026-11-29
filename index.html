@@ -833,6 +833,18 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 #viewInicio .bot .bot-msgs{flex:1;max-height:none;min-height:0}
 @media (max-width:700px){#viewInicio .bot{height:calc(100dvh - 330px - env(safe-area-inset-bottom));min-height:300px}}
 .cad-lista .hrow.cad{padding:8px 0;border-top:1px solid var(--line)}.cad-lista .hrow.cad:first-child{border-top:0}
+.ic{min-height:calc(100dvh - 160px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;max-width:720px;margin:0 auto;padding-bottom:6vh}
+.ic-t{margin:0;font-size:clamp(28px,5vw,40px);font-weight:650;letter-spacing:-.02em;text-align:center}
+.ic .bot-form{width:100%;max-width:640px}
+.ic .bot-form .input{height:52px;border-radius:16px;font-size:16px;padding:0 18px}
+.ic .bot-form .btn{height:52px;width:52px;border-radius:16px;justify-content:center}
+.ic .bot-msgs{display:none}
+.ic-nova{display:none}
+.ic.conversa{justify-content:flex-start;height:calc(100dvh - 160px);padding-bottom:0;gap:12px}
+.ic.conversa .ic-t{font-size:20px;align-self:flex-start}
+.ic.conversa .bot-msgs{display:flex;flex:1;min-height:0;max-height:none;width:100%;overflow-y:auto}
+.ic.conversa .ic-nova{display:block;align-self:center}
+@media (max-width:700px){.ic{min-height:calc(100dvh - 210px - env(safe-area-inset-bottom))}.ic.conversa{height:calc(100dvh - 200px - env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -919,14 +931,12 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   <button class="fab hidden" id="fab" aria-label="Adicionar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
   <main class="wrap" id="viewInicio">
-    <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
-      <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
-    <div class="home">
-      <section class="hcard span2 bot"><div class="hcard-h"><h3>Assistente</h3><button class="lnk" id="botLimpar">Limpar conversa</button></div>
-        <div class="bot-msgs" id="botMsgs"></div>
-        <div class="bot-sug" id="botSug"></div>
-        <form class="bot-form" id="botForm"><input class="input" id="botIn" autocomplete="off" placeholder="Pergunte ou peça algo. Ex.: o que tenho pra hoje?"><button class="btn primary" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-      </section>
+    <div class="ic" id="icBox">
+      <h1 class="ic-t" id="hSaud">Olá!</h1>
+      <div class="bot-msgs" id="botMsgs"></div>
+      <form class="bot-form" id="botForm"><input class="input" id="botIn" autocomplete="off" placeholder="Escreva o que você precisa"><button class="btn primary" aria-label="Enviar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <button type="button" class="lnk ic-nova" id="botLimpar">Nova conversa</button>
+      <div id="botSug" hidden></div>
     </div>
   </main>
 
@@ -1707,11 +1717,8 @@ $('#copiarCod').onclick = async () => {
 
 // ===== Início =====
 async function renderInicio(){
-  const h = new Date().getHours();
-  $('#hSaud').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${S.eu.nome.split(' ')[0]}`;
-  const d = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
-  $('#hData').textContent = d.charAt(0).toUpperCase() + d.slice(1);
-  if (!BOT.msgs.length || !$('#botMsgs').innerHTML) renderBot();
+  $('#hSaud').textContent = `Olá, ${(S.eu?.nome || '').split(' ')[0]}!`;
+  renderBot();
 }
 // Tarefas de hoje (fica no Quadro)
 function renderHoje(){
@@ -1789,10 +1796,9 @@ const semAcento = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
 function botFala(html, extra = ''){ BOT.msgs.push({ de:'bot', html, extra }); renderBot(); }
 function renderBot(){
   const box = $('#botMsgs'); if (!box) return;
-  if (!BOT.msgs.length) BOT.msgs.push({ de:'bot', html:`Olá, ${esc((S.eu?.nome || '').split(' ')[0])}! Posso mostrar suas tarefas, criar, concluir ou mover uma tarefa, dizer como estão suas finanças e vagas, ou abrir qualquer parte do app. É só escrever.` });
   box.innerHTML = BOT.msgs.map(m => `<div class="bm ${m.de}"><div class="bb">${m.html}${m.extra || ''}</div></div>`).join('');
+  $('#icBox').classList.toggle('conversa', BOT.msgs.length > 0);
   box.scrollTop = box.scrollHeight;
-  $('#botSug').innerHTML = SUGESTOES.map(x => `<button type="button" class="chip" data-sug="${esc(x)}">${esc(x)}</button>`).join('');
 }
 function listaTarefasBot(ts, vazio){
   if (!ts.length) return `<div class="bot-vazio">${vazio}</div>`;
@@ -1909,8 +1915,8 @@ document.getElementById('botForm').addEventListener('submit', e => {
   BOT.msgs.push({ de:'eu', html: esc(v) }); renderBot(); $('#botIn').value = '';
   botResponder(v).catch(() => botFala('Algo deu errado aqui. Tente de novo.'));
 });
-document.getElementById('botLimpar').onclick = () => { BOT.msgs = []; renderBot(); };
-document.querySelector('.hcard.bot').addEventListener('click', async e => {
+document.getElementById('botLimpar').onclick = () => { BOT.msgs = []; renderBot(); $('#botIn').focus(); };
+document.getElementById('icBox').addEventListener('click', async e => {
   const sg = e.target.closest('[data-sug]'); if (sg) { $('#botIn').value = sg.dataset.sug; return $('#botForm').requestSubmit(); }
   const f = e.target.closest('[data-bfeito]'); if (f) { const t = S.tarefas.find(x => x.id === f.dataset.bfeito); await moverTarefa(f.dataset.bfeito, 'concluido'); renderInicio(); f.closest('.bot-t').classList.add('feita'); return botFala(`Concluí <b>${esc(t?.titulo || '')}</b>.`); }
   const ab = e.target.closest('[data-babrir]'); if (ab) return abrirTarefa(S.tarefas.find(x => x.id === ab.dataset.babrir));
@@ -3357,6 +3363,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'3.3', data:'29/11/2026', titulo:'Início mais limpo', itens:[
+    'O Início ficou só com "Olá" e o campo para escrever o que você precisa. A conversa aparece quando você manda a primeira mensagem.',
+  ]},
   { versao:'3.2', data:'29/11/2026', titulo:'Início só com o assistente', itens:[
     'O Início agora tem só o assistente, em tela maior.',
     'As tarefas de hoje ficaram no topo do Quadro, os gráficos foram para a Visão geral de Finanças e a lista de pessoas cadastradas está em Configurações > Administração.',
