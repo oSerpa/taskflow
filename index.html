@@ -212,6 +212,10 @@ textarea.input{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
 .lanc .pend{font-size:11px;color:var(--paused);display:block;text-align:right}
 .cat-row{margin-top:12px}
 .orc-txt{font-size:11.5px;margin-top:4px}
+.cat-row[data-orc]{cursor:pointer;border-radius:8px;margin-left:-8px;margin-right:-8px;padding:6px 8px}
+.cat-row[data-orc]:hover{background:var(--surface-2)}
+.orc-resumo{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.orc-resumo b{color:var(--ink)}
 /* Funil de vagas */
 .jobs.funil{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;align-items:start}
 .fcol{background:color-mix(in srgb,var(--surface-2) 70%,transparent);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:160px;transition:border-color .15s}
@@ -1129,7 +1133,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
         <div id="fLista"></div>
       </section>
       <section class="panel">
-        <div class="panel-h"><h3>Gastos e orçamento</h3><span class="sp"></span><button class="btn" id="fOrc" style="height:28px">Orçamentos</button></div>
+        <div class="panel-h"><h3>Gastos e orçamento</h3><span class="sp"></span><button class="btn" id="fOrc" style="height:28px">Editar orçamentos</button></div>
         <div id="fCats" style="padding:4px 16px 16px"></div>
       </section>
     </div>
@@ -2407,12 +2411,17 @@ function renderFin(){
   const ordem = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
   const orc = Object.fromEntries((F.orc || []).map(o => [o.categoria, Number(o.limite)]));
   Object.keys(orc).forEach(c => { if (!(c in porCat)) ordem.push([c, 0]); });
-  $('#fCats').innerHTML = ordem.length ? ordem.map(([c, v]) => {
+  const SEM_ORC = ['aporte','revenda'];
+  const attr = c => SEM_ORC.includes(c) ? '' : ` data-orc="${esc(c)}" title="Toque para editar o orçamento"`;
+  const totOrc = Object.values(orc).reduce((a, b) => a + b, 0);
+  const gastoOrc = Object.keys(orc).reduce((a, c) => a + (porCat[c] || 0), 0);
+  const resumo = totOrc ? `<div class="orc-resumo"><span>Planejado <b class="mono">${brl(totOrc)}</b></span><span>Gasto <b class="mono">${brl(gastoOrc)}</b></span><span>${gastoOrc > totOrc ? 'Passou <b class="mono" style="color:var(--danger)">' + brl(gastoOrc - totOrc) + '</b>' : 'Resta <b class="mono">' + brl(totOrc - gastoOrc) + '</b>'}</span></div>` : '';
+  $('#fCats').innerHTML = resumo + (ordem.length ? ordem.map(([c, v]) => {
     const lim = orc[c];
-    if (!lim) return `<div class="cat-row"><div class="l"><span>${esc(CATS.saida[c] || 'Outros')}</span><span class="mono">${brl(v)}</span></div><div class="bar"><i style="width:${sai ? Math.round(v / sai * 100) : 0}%"></i></div></div>`;
+    if (!lim) return `<div class="cat-row"${attr(c)}><div class="l"><span>${esc(CATS.saida[c] || 'Outros')}</span><span class="mono">${brl(v)}</span></div><div class="bar"><i style="width:${sai ? Math.round(v / sai * 100) : 0}%"></i></div></div>`;
     const pct = Math.round(v / lim * 100), cor = pct >= 100 ? 'var(--danger)' : pct >= 80 ? 'var(--paused)' : 'var(--done)';
-    return `<div class="cat-row"><div class="l"><span>${esc(CATS.saida[c] || 'Outros')}</span><span class="mono">${brl(v)} <span style="color:var(--muted)">de ${brl(lim)}</span></span></div><div class="bar"><i style="width:${Math.min(pct, 100)}%;background:${cor}"></i></div><div class="orc-txt" style="color:${cor}">${pct >= 100 ? 'Passou ' + brl(v - lim) + ' do limite' : 'Resta ' + brl(lim - v) + ' (' + pct + '% usado)'}</div></div>`;
-  }).join('') : '<div class="ag-empty" style="padding-top:12px">Sem gastos neste mês. Use Orçamentos para definir limites por categoria.</div>';
+    return `<div class="cat-row"${attr(c)}><div class="l"><span>${esc(CATS.saida[c] || 'Outros')}</span><span class="mono">${brl(v)} <span style="color:var(--muted)">de ${brl(lim)}</span></span></div><div class="bar"><i style="width:${Math.min(pct, 100)}%;background:${cor}"></i></div><div class="orc-txt" style="color:${cor}">${pct >= 100 ? 'Passou ' + brl(v - lim) + ' do limite' : 'Resta ' + brl(lim - v) + ' (' + pct + '% usado)'}</div></div>`;
+  }).join('') : '<div class="ag-empty" style="padding-top:12px">Sem gastos neste mês. Use Editar orçamentos para planejar quanto gastar em cada categoria.</div>');
 }
 $('#fPrev').onclick = () => { F.mes = new Date(F.mes.getFullYear(), F.mes.getMonth()-1, 1); carregarFin(); };
 $('#fNext').onclick = () => { F.mes = new Date(F.mes.getFullYear(), F.mes.getMonth()+1, 1); carregarFin(); };
@@ -2432,6 +2441,21 @@ $('#fOrc').onclick = () => {
       toast('Orçamentos salvos'); carregarFin();
     } });
 };
+$('#fCats').addEventListener('click', e => {
+  const r = e.target.closest('[data-orc]'); if (!r) return;
+  const c = r.dataset.orc, atual = (F.orc || []).find(o => o.categoria === c);
+  const gasto = F.lista.filter(l => l.tipo === 'saida' && l.categoria === c).reduce((a, l) => a + Number(l.valor), 0);
+  formModal({ titulo:'Orçamento de ' + (CATS.saida[c] || 'Outros'),
+    campos:[{ id:'limite', label:'Quanto planeja gastar por mês (gasto este mês: ' + brl(gasto) + ')', type:'money', value: atual ? atual.limite : '' }],
+    textoSalvar:'Salvar',
+    excluir: atual ? async () => { const { error } = await sb.from('orcamentos').delete().eq('id', atual.id); if (error) { toast('Não foi possível remover'); return false; } toast('Orçamento removido'); carregarFin(); } : null,
+    salvar: async v => {
+      if (!(v.limite > 0)) { if (atual) await sb.from('orcamentos').delete().eq('id', atual.id); toast('Orçamento removido'); carregarFin(); return; }
+      const { error } = await sb.from('orcamentos').upsert({ categoria:c, limite:v.limite }, { onConflict:'dono_id,categoria' });
+      if (error) { toast('Não foi possível salvar'); return false; }
+      toast('Orçamento salvo'); carregarFin();
+    } });
+});
 $('#fNovaSai').onclick = () => abrirLanc(null, 'saida');
 $('#fLista').addEventListener('click', e => { const r = e.target.closest('[data-lanc]'); if (r) abrirLanc(F.lista.find(l => l.id === r.dataset.lanc)); });
 
@@ -3609,6 +3633,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'4.9', data:'02/12/2026', titulo:'Orçamento por categoria', itens:[
+    'Em Finanças, toque em qualquer categoria de Gastos e orçamento para definir ou mudar quanto planeja gastar nela no mês. Deixe vazio ou use Excluir para tirar o limite.',
+    'O botão Editar orçamentos continua abrindo todas as categorias de uma vez, e o painel agora mostra o total planejado, quanto já foi gasto e quanto resta.',
+  ]},
   { versao:'4.8', data:'29/11/2026', titulo:'Patrimônio e metas', itens:[
     'Finanças ganhou a aba Patrimônio, com o saldo de cada conta bancária, seus bens (quanto pagou e quanto valem hoje) e o patrimônio líquido.',
     'E a aba Metas, com o progresso de cada objetivo, quanto falta e quanto guardar por mês para chegar no prazo.',
