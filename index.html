@@ -1185,19 +1185,19 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
     </div>
     <div id="fvPatrim" class="hidden">
       <div class="fin-cards">
-        <div class="fin-card"><span>Total em contas</span><b class="mono" id="pContas">R$ 0,00</b></div>
         <div class="fin-card"><span>Valor atual dos bens</span><b class="mono" id="pBens">R$ 0,00</b><small id="pBensSub"></small></div>
         <div class="fin-card"><span>Valorização dos bens</span><b class="mono" id="pValor">R$ 0,00</b><small id="pValorSub"></small></div>
-        <div class="fin-card"><span>Patrimônio líquido</span><b class="mono" id="pLiq">R$ 0,00</b><small>contas + bens</small></div>
+        <div class="fin-card"><span>Dinheiro em espécie</span><b class="mono" id="pEsp">R$ 0,00</b></div>
+        <div class="fin-card"><span>Patrimônio total</span><b class="mono" id="pLiq">R$ 0,00</b><small id="pLiqSub">soma de todos os bens</small></div>
       </div>
       <div class="fin-grid">
         <section class="panel">
-          <div class="panel-h"><h3>Contas bancárias</h3><span class="sp"></span><button class="btn primary" id="cbNova">+ Conta</button></div>
-          <div id="cbLista"></div>
-        </section>
-        <section class="panel">
           <div class="panel-h"><h3>Bens</h3><span class="sp"></span><button class="btn primary" id="bemNovo">+ Bem</button></div>
           <div id="bemLista"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-h"><h3>Por categoria</h3></div>
+          <div id="bemCats" style="padding:4px 16px 16px"></div>
         </section>
       </div>
     </div>
@@ -2621,31 +2621,32 @@ $('#gaLista').addEventListener('click', async e => {
 
 // ===== Patrimônio (contas e bens) e metas =====
 const PT = { contas:[], bens:[], metas:[] };
-const CAT_BENS = { veiculos:'Veículos', eletronicos:'Eletrônicos', imoveis:'Imóveis', moveis:'Móveis', outros:'Outros' };
+const CAT_BENS = { dinheiro:'Dinheiro em espécie', imoveis:'Imóveis', veiculos:'Veículos', eletronicos:'Eletrônicos', moveis:'Móveis e eletrodomésticos', joias:'Joias e relógios', roupas:'Roupas e acessórios', ferramentas:'Ferramentas e equipamentos', colecao:'Colecionáveis', outros:'Outros' };
 async function carregarPatrimonio(){
-  const [c, b, m] = await Promise.all([
-    sb.from('contas_bancarias').select('*').order('ordem').order('criado_em'),
+  const [b, m] = await Promise.all([
     sb.from('bens').select('*').order('valor_atual', { ascending:false }),
     sb.from('metas').select('*').order('prazo', { nullsFirst:false })
   ]);
-  PT.contas = c.data || []; PT.bens = b.data || []; PT.metas = m.data || [];
+  PT.bens = b.data || []; PT.metas = m.data || [];
   renderPatrimonio(); renderMetas();
 }
 function renderPatrimonio(){
-  const tc = PT.contas.reduce((a, x) => a + Number(x.saldo), 0), tb = PT.bens.reduce((a, x) => a + Number(x.valor_atual), 0);
+  const tb = PT.bens.reduce((a, x) => a + Number(x.valor_atual), 0);
   const ta = PT.bens.reduce((a, x) => a + Number(x.valor_aquisicao), 0), val = tb - ta;
-  $('#pContas').textContent = brl(tc); $('#pBens').textContent = brl(tb);
+  $('#pBens').textContent = brl(tb);
   $('#pBensSub').textContent = `${PT.bens.length} ${PT.bens.length === 1 ? 'bem' : 'bens'} · pagou ${brl(ta)}`;
   $('#pValor').textContent = (val > 0 ? '+' : '') + brl(val); $('#pValor').className = 'mono ' + (val >= 0 ? 'pos' : 'neg');
   $('#pValorSub').textContent = ta ? `${(val / ta * 100).toFixed(1).replace('.', ',')}% sobre o valor pago` : '';
-  $('#pLiq').textContent = brl(tc + tb);
-  $('#cbLista').innerHTML = PT.contas.length ? PT.contas.map(x => `<div class="trow t-cb click" data-cb="${x.id}"><div style="font-weight:500">${esc(x.nome)}</div><div class="num hide-sm meta">atualizado em ${new Date(x.atualizado_em).toLocaleDateString('pt-BR')}</div><div class="num ${Number(x.saldo) > 0 ? 'pos' : ''}">${brl(x.saldo)}</div></div>`).join('')
-    + `<div class="trow t-cb"><div style="font-weight:600">Total</div><div class="hide-sm"></div><div class="num" style="font-weight:600">${brl(tc)}</div></div>`
-    : '<div class="ag-empty" style="padding:24px 16px;text-align:center">Cadastre suas contas e atualize o saldo de vez em quando.</div>';
+  $('#pLiq').textContent = brl(tb);
+  const porCat = {}; PT.bens.forEach(x => { const k = CAT_BENS[x.categoria] ? x.categoria : 'outros'; porCat[k] = (porCat[k] || 0) + Number(x.valor_atual); });
+  $('#pEsp').textContent = brl(porCat.dinheiro || 0);
+  const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+  $('#bemCats').innerHTML = cats.length ? cats.map(([k, v]) => `<div class="cat-row"><div class="l"><span>${CAT_BENS[k]}</span><span class="mono">${brl(v)} <span style="color:var(--muted)">${tb ? Math.round(v / tb * 100) : 0}%</span></span></div><div class="bar"><i style="width:${tb ? v / tb * 100 : 0}%"></i></div></div>`).join('')
+    : '<div class="ag-empty" style="padding-top:12px">Nenhum bem cadastrado ainda.</div>';
   $('#bemLista').innerHTML = PT.bens.length ? PT.bens.map(x => { const v = x.valor_atual - x.valor_aquisicao;
     return `<div class="trow t-bem click" data-bem="${x.id}"><div><div style="font-weight:500">${esc(x.nome)}</div><div class="meta">${CAT_BENS[x.categoria] || 'Outros'}${x.data_aquisicao ? ' · desde ' + new Date(x.data_aquisicao + 'T12:00').toLocaleDateString('pt-BR', { month:'short', year:'numeric' }) : ''}</div></div>
       <div class="num">${brl(x.valor_atual)}<div class="meta ${v >= 0 ? 'pos' : 'neg'}" style="font-size:12px">${v >= 0 ? '+' : ''}${brl(v)}</div></div></div>`; }).join('')
-    : '<div class="ag-empty" style="padding:24px 16px;text-align:center">Registre carro, eletrônicos e outros bens para acompanhar quanto valem.</div>';
+    : '<div class="ag-empty" style="padding:24px 16px;text-align:center">Registre dinheiro em espécie, carro, eletrônicos e outros bens para acompanhar quanto valem.</div>';
 }
 function renderMetas(){
   const obj = PT.metas.reduce((a, x) => a + Number(x.objetivo), 0), ac = PT.metas.reduce((a, x) => a + Math.min(Number(x.acumulado), Number(x.objetivo)), 0);
@@ -2668,16 +2669,6 @@ function renderMetas(){
     </div>`; }).join('')
     : '<div class="ag-empty" style="padding:24px 16px;text-align:center">Crie metas como reserva de emergência, quitar um financiamento ou uma viagem, e acompanhe o progresso.</div>';
 }
-function abrirContaBanc(x){
-  formModal({ titulo: x ? 'Editar conta' : 'Nova conta', textoSalvar: x ? 'Salvar' : 'Adicionar',
-    campos: [ { id:'nome', label:'Banco ou conta', value:x?.nome || '', required:true, max:80 }, { id:'saldo', label:'Saldo atual', type:'money', value:x?.saldo ?? '' } ],
-    salvar: async v => {
-      const campos = { nome:v.nome, saldo:v.saldo, atualizado_em:new Date().toISOString() };
-      const { error } = x ? await sb.from('contas_bancarias').update(campos).eq('id', x.id) : await sb.from('contas_bancarias').insert({ ...campos, ordem: PT.contas.length });
-      if (error) { toast('Não foi possível salvar'); return false; } toast('Conta salva'); carregarPatrimonio();
-    },
-    excluir: x ? async () => { const { error } = await sb.from('contas_bancarias').delete().eq('id', x.id); if (error) { toast('Não foi possível excluir'); return false; } carregarPatrimonio(); } : null });
-}
 function abrirBem(x){
   formModal({ titulo: x ? 'Editar bem' : 'Novo bem', textoSalvar: x ? 'Salvar' : 'Adicionar',
     campos: [
@@ -2691,6 +2682,7 @@ function abrirBem(x){
     ],
     salvar: async v => {
       const campos = { ...v, data_aquisicao: v.data_aquisicao || null, local: v.local || null, observacao: v.observacao || null };
+      if (v.categoria === 'dinheiro' && !v.valor_aquisicao) campos.valor_aquisicao = v.valor_atual;
       const { error } = x ? await sb.from('bens').update(campos).eq('id', x.id) : await sb.from('bens').insert(campos);
       if (error) { toast('Não foi possível salvar'); return false; } toast('Bem salvo'); carregarPatrimonio();
     },
@@ -2723,10 +2715,9 @@ function guardarNaMeta(x){
       if (error) { toast('Não foi possível salvar'); return false; } toast('Valor guardado'); carregarPatrimonio();
     } });
 }
-$('#cbNova').onclick = () => abrirContaBanc(null);
 $('#bemNovo').onclick = () => abrirBem(null);
 $('#mtNova').onclick = () => abrirMeta(null);
-$('#cbLista').addEventListener('click', e => { const r = e.target.closest('[data-cb]'); if (r) abrirContaBanc(PT.contas.find(x => x.id === r.dataset.cb)); });
+
 $('#bemLista').addEventListener('click', e => { const r = e.target.closest('[data-bem]'); if (r) abrirBem(PT.bens.find(x => x.id === r.dataset.bem)); });
 $('#mtLista').addEventListener('click', e => {
   const a = e.target.closest('[data-mtadd]'); if (a) return guardarNaMeta(PT.metas.find(x => x.id === a.dataset.mtadd));
@@ -3633,6 +3624,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'5.0', data:'02/12/2026', titulo:'Patrimônio só com bens', itens:[
+    'A aba Patrimônio agora mostra apenas os seus bens. A parte de contas bancárias saiu.',
+    'Cada bem tem uma categoria: Dinheiro em espécie, Imóveis, Veículos, Eletrônicos, Móveis e eletrodomésticos, Joias e relógios, Roupas e acessórios, Ferramentas e equipamentos, Colecionáveis ou Outros. Um painel mostra quanto você tem em cada uma.',
+  ]},
   { versao:'4.9', data:'02/12/2026', titulo:'Orçamento por categoria', itens:[
     'Em Finanças, toque em qualquer categoria de Gastos e orçamento para definir ou mudar quanto planeja gastar nela no mês. Deixe vazio ou use Excluir para tirar o limite.',
     'O botão Editar orçamentos continua abrindo todas as categorias de uma vez, e o painel agora mostra o total planejado, quanto já foi gasto e quanto resta.',
