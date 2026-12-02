@@ -947,6 +947,72 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .meta-bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}.meta-bar i{display:block;height:100%;border-radius:9px;background:var(--accent)}
 .meta-pe{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.meta-bts{display:flex;gap:6px}.meta-bts .btn{height:30px;padding:0 10px;font-size:12.5px}
 @media (max-width:900px){#finNav{display:flex;overflow-x:auto;scrollbar-width:none}#finNav button{white-space:nowrap;flex:none}.t-cb{grid-template-columns:1fr auto}}
+/* Início em seções (v5.1) */
+#viewInicio .head{margin-bottom:8px}
+#viewInicio .isec{display:flex;flex-direction:column;gap:18px;padding:36px 0 64px;border-top:1px solid var(--line)}
+#viewInicio .isec:first-of-type{border-top:0;padding-top:20px}
+#viewInicio .isec[hidden]{display:none}
+@media (min-width:1001px) and (min-height:640px){#viewInicio .isec{min-height:calc(100vh - 48px)}#viewInicio .isec:first-of-type{min-height:calc(100vh - 150px)}}
+#viewInicio .isec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+#viewInicio .isec-h h2{margin:2px 0 0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+#viewInicio .isec-h p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+#viewInicio .isec-n{font-family:var(--mono,ui-monospace,monospace);font-size:12px;color:var(--accent);letter-spacing:.08em}
+#viewInicio .ikpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+#viewInicio .ikpi{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r,16px);background:var(--surface);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,transform .15s;min-width:0}
+#viewInicio .ikpi:hover{border-color:var(--line-2);transform:translateY(-1px)}
+#viewInicio .ikpi span{font-size:13px;color:var(--muted);font-weight:550}
+#viewInicio .ikpi b{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewInicio .ikpi b.pos{color:var(--done)}#viewInicio .ikpi b.neg{color:var(--danger)}
+#viewInicio .ikpi small{font-size:12px;color:var(--muted);line-height:1.35}
+#viewInicio .igrid{display:grid;gap:14px;align-items:stretch}
+#viewInicio .igrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#viewInicio .igrid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#viewInicio .ipanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,16px);padding:18px 20px;min-width:0}
+#viewInicio .ipanel.span2{grid-column:span 2}
+#viewInicio .icol{display:flex;flex-direction:column;gap:14px;min-width:0}
+#viewInicio .ipanel h3{margin:0 0 12px;font-size:14px;font-weight:650;color:var(--ink)}
+#viewInicio .hf-rosca{display:flex;align-items:center;gap:18px;background:none;border:0;padding:0}
+#viewInicio .hf-leg b{font-weight:600;font-size:12px}
+#viewInicio .hf-cols{height:170px}
+#viewInicio .ibar{margin-top:12px}#viewInicio .ibar:first-child{margin-top:0}
+#viewInicio .ibar .l{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px}
+#viewInicio .ibar .l span{display:flex;align-items:center;gap:7px;min-width:0}
+#viewInicio .ibar .l span i{width:8px;height:8px;border-radius:3px}
+#viewInicio .ibar em{font-style:normal;color:var(--muted)}
+#viewInicio .irow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+#viewInicio .irow:first-child{border-top:0;padding-top:2px}
+#viewInicio .irow .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#viewInicio .irow .grow b{font-size:14px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewInicio .irow .grow small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewInicio .irow:hover .grow b{color:var(--accent)}
+#viewInicio .ichk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);background:none;cursor:pointer;flex:none;padding:0}
+#viewInicio .ichk:hover{border-color:var(--done);background:color-mix(in srgb,var(--done) 15%,transparent)}
+#viewInicio .iprio{font-size:11.5px;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);flex:none}
+#viewInicio .iprio.p-alta{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+#viewInicio .iprio.p-media{color:var(--paused);background:color-mix(in srgb,var(--paused) 12%,transparent)}
+#viewInicio .ilink{height:28px;padding:0 12px;font-size:12.5px;flex:none;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink-2);border:1px solid var(--line);border-radius:8px}#viewInicio .ilink:hover{color:var(--accent);border-color:var(--accent)}
+#viewInicio .iuf{font-size:11px;color:var(--muted);font-weight:500;margin-left:4px}
+#viewInicio .idata{font-size:12.5px;color:var(--muted);flex:none}#viewInicio .idata.urg{color:var(--danger);font-weight:600}
+#viewInicio .imais{margin-top:8px;width:100%;height:34px;border:1px dashed var(--line-2);border-radius:10px;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+#viewInicio .imais:hover{color:var(--ink);border-color:var(--accent)}
+#viewInicio .ihab{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:13.5px;cursor:pointer}
+#viewInicio .ihab i{width:9px;height:9px;border-radius:50%;flex:none}
+#viewInicio .ihab span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewInicio .ihab small{font-size:12px;color:var(--muted)}#viewInicio .ihab.ok small{color:var(--done)}
+#viewInicio .ihab.ok span{text-decoration:line-through;color:var(--muted)}
+#viewInicio #iPedidos .ped-row{padding:10px 0;border-top:1px solid var(--line)}#viewInicio #iPedidos .ped-row:first-child{border-top:0}
+@media (max-width:1200px){#viewInicio .igrid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}#viewInicio .ipanel.span2{grid-column:span 2}}
+@media (max-width:1000px){#viewInicio .igrid.g3,#viewInicio .igrid.g2{grid-template-columns:1fr}#viewInicio .ipanel.span2{grid-column:auto}#viewInicio .isec{padding:28px 0 40px}}
+@media (max-width:700px){
+  #viewInicio .isec-h h2{font-size:21px}
+  #viewInicio .isec-h .btn{height:32px;font-size:12.5px;padding:0 10px}
+  #viewInicio .ikpis{grid-template-columns:1fr 1fr;gap:10px}
+  #viewInicio .ikpi{padding:14px}
+  #viewInicio .ikpi b{font-size:20px}
+  #viewInicio .ipanel{padding:16px}
+  #viewInicio .hf-rosca{flex-direction:column;align-items:stretch}
+  #viewInicio .hf-rosca svg{align-self:center}
+}
 </style>
 </head>
 <body>
@@ -1036,24 +1102,61 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   <main class="wrap" id="viewInicio">
     <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
       <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
-    <div class="hgrupos">
-    <section class="hgrupo"><h2 class="hg-t">Tarefas e rotina</h2><div class="hstats">
-      <button class="hstat" data-ir="quadro"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="hs-tx"><span>Tarefas para hoje</span><small id="hsTarSub"></small></span><b id="hsTar">0</b></button>
-      <button class="hstat" data-ir="quadro"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="hs-tx"><span>Em andamento</span><small id="hsAndSub"></small></span><b id="hsAnd">0</b></button>
-      <button class="hstat" data-ir="habitos"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 1-3s.5 2 2 2c0-3 1-5 1-8z"/><path d="M6 15a6 6 0 0 0 12 0"/></svg></span><span class="hs-tx"><span>Hábitos de hoje</span><small id="hsHabSub"></small></span><b id="hsHab">0</b></button>
-    </div></section>
-    <section class="hgrupo"><h2 class="hg-t">Finanças</h2><div class="hstats">
-      <button class="hstat" data-ir="financas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="hs-tx"><span>Saldo do mês</span><small id="hsSaldoSub"></small></span><b id="hsSaldo">R$ 0,00</b></button>
-      <button class="hstat" data-ir-ga="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/></svg></span><span class="hs-tx"><span>Guardar este mês</span><small id="hsGuardarSub"></small></span><b id="hsGuardar">R$ 0,00</b></button>
-    </div></section>
-    <section class="hgrupo"><h2 class="hg-t">Carreira</h2><div class="hstats">
-      <button class="hstat" data-ir="vagas"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span><span class="hs-tx"><span>Vagas que você não viu</span><small id="hsVagasSub"></small></span><b id="hsVagas">0</b></button>
-      <button class="hstat" data-iconc="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10 12 3l10 7"/></svg></span><span class="hs-tx"><span>Concursos abertos</span><small id="hsConcSub"></small></span><b id="hsConc">0</b></button>
-    </div></section>
-    <section class="hgrupo" id="hsCadBox" hidden><h2 class="hg-t">Administração</h2><div class="hstats">
-      <button class="hstat"" data-icad="1"><span class="hs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="hs-tx"><span>Pessoas cadastradas</span><small id="hsCadSub"></small></span><b id="hsCad">0</b></button>
-    </div></section>
-    </div>
+
+    <section class="isec" id="isFin">
+      <header class="isec-h"><div><span class="isec-n">01</span><h2>Finanças</h2><p id="iFinMes"></p></div><button class="btn" data-ir="financas">Abrir Finanças</button></header>
+      <div class="ikpis">
+        <button class="ikpi" data-ir="financas"><span>Saldo total</span><b id="hsTotal">R$ 0,00</b><small>tudo que entrou menos tudo que saiu</small></button>
+        <button class="ikpi" data-ir="financas"><span>Saldo do mês</span><b id="hsSaldo">R$ 0,00</b><small id="hsSaldoSub"></small></button>
+        <button class="ikpi" data-ir="financas"><span>Orçamento do mês</span><b id="hsOrc">R$ 0,00</b><small id="hsOrcSub"></small></button>
+        <button class="ikpi" data-ir-ga="1"><span>Guardar este mês</span><b id="hsGuardar">R$ 0,00</b><small id="hsGuardarSub"></small></button>
+      </div>
+      <div class="igrid g3">
+        <div class="ipanel"><h3>Gastos por categoria</h3><div id="iRosca"></div></div>
+        <div class="ipanel"><h3>Orçamento por categoria</h3><div id="iOrc"></div></div>
+        <div class="ipanel"><h3>Entradas e saídas, últimos 6 meses</h3><div id="iBarras"></div></div>
+      </div>
+    </section>
+
+    <section class="isec" id="isTar">
+      <header class="isec-h"><div><span class="isec-n">02</span><h2>Tarefas e rotina</h2><p>O que você tem para fazer</p></div><button class="btn" data-ir="quadro">Abrir quadro</button></header>
+      <div class="ikpis">
+        <button class="ikpi" data-ir="quadro"><span>Para hoje</span><b id="hsTar">0</b><small id="hsTarSub"></small></button>
+        <button class="ikpi" data-ir="quadro"><span>Atrasadas</span><b id="hsAtr">0</b><small id="hsAtrSub"></small></button>
+        <button class="ikpi" data-ir="quadro"><span>Em andamento</span><b id="hsAnd">0</b><small id="hsAndSub"></small></button>
+        <button class="ikpi" data-ir="habitos"><span>Hábitos de hoje</span><b id="hsHab">0</b><small id="hsHabSub"></small></button>
+      </div>
+      <div class="igrid g3">
+        <div class="ipanel span2"><h3>Próximas tarefas</h3><div id="iTarefas"></div></div>
+        <div class="icol">
+          <div class="ipanel"><h3>Quadro</h3><div id="iQuadro"></div></div>
+          <div class="ipanel"><h3>Hábitos</h3><div id="iHabitos"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="isec" id="isCar">
+      <header class="isec-h"><div><span class="isec-n">03</span><h2>Vagas e concursos</h2><p>Oportunidades em aberto</p></div><button class="btn" data-ir="vagas">Abrir Vagas</button></header>
+      <div class="ikpis">
+        <button class="ikpi" data-ir="vagas"><span>Vagas que você não viu</span><b id="hsVagas">0</b><small id="hsVagasSub"></small></button>
+        <button class="ikpi" data-ir="vagas"><span>Vagas salvas</span><b id="hsSalvas">0</b><small id="hsSalvasSub"></small></button>
+        <button class="ikpi" data-iconc="1"><span>Concursos abertos</span><b id="hsConc">0</b><small id="hsConcSub"></small></button>
+        <button class="ikpi" data-iconc="1"><span>Concursos previstos</span><b id="hsPrev">0</b><small>DF e Goiás</small></button>
+      </div>
+      <div class="igrid g2">
+        <div class="ipanel"><h3>Vagas mais recentes</h3><div id="iVagas"></div></div>
+        <div class="ipanel"><h3>Concursos com inscrição aberta</h3><div id="iConc"></div></div>
+      </div>
+    </section>
+
+    <section class="isec" id="isAdm" hidden>
+      <header class="isec-h"><div><span class="isec-n">04</span><h2>Administração</h2><p>Pedidos e contas do site</p></div><button class="btn" data-icad="1">Abrir administração</button></header>
+      <div class="ikpis">
+        <button class="ikpi" data-icad="1"><span>Pedidos de agenda</span><b id="hsPed">0</b><small id="hsPedSub"></small></button>
+        <button class="ikpi" data-icad="1"><span>Pessoas cadastradas</span><b id="hsCad">0</b><small id="hsCadSub"></small></button>
+      </div>
+      <div class="ipanel"><h3>Solicitações de acesso ao Google Agenda</h3><div id="iPedidos"></div></div>
+    </section>
   </main>
 
   <main class="wrap hidden" id="viewQuadro">
@@ -1867,76 +1970,114 @@ async function renderInicio(){
   $('#hSaud').textContent = `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${S.eu.nome.split(' ')[0]}`;
   const d = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
   $('#hData').textContent = d.charAt(0).toUpperCase() + d.slice(1);
-  const hoje = hojeISO(), pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const hoje = hojeISO(), pl = (n, a, b) => `${n} ${n === 1 ? a : b}`, vazio = t => `<div class="hempty">${t}</div>`;
+  // Tarefas
   const abertas = S.tarefas.filter(t => t.status !== 'concluido');
-  const doDia = abertas.filter(t => t.prazo && t.prazo <= hoje);
-  const atras = doDia.filter(t => t.prazo < hoje).length;
-  $('#hsTar').textContent = doDia.length;
-  $('#hsTarSub').textContent = atras ? pl(atras, 'atrasada', 'atrasadas') : doDia.length ? 'tudo dentro do prazo' : 'nada vencendo hoje';
+  const doDia = abertas.filter(t => t.prazo === hoje), atras = abertas.filter(t => t.prazo && t.prazo < hoje);
+  $('#hsTar').textContent = doDia.length; $('#hsTarSub').textContent = doDia.length ? 'vencem hoje' : 'nada vencendo hoje';
+  $('#hsAtr').textContent = atras.length; $('#hsAtr').className = atras.length ? 'neg' : ''; $('#hsAtrSub').textContent = atras.length ? 'prazo já passou' : 'tudo em dia';
   const and = abertas.filter(t => t.status === 'em_andamento').length;
-  $('#hsAnd').textContent = and;
-  $('#hsAndSub').textContent = pl(abertas.length, 'tarefa em aberto', 'tarefas em aberto');
+  $('#hsAnd').textContent = and; $('#hsAndSub').textContent = pl(abertas.length, 'tarefa em aberto', 'tarefas em aberto');
+  const prox = [...abertas].sort((a, b) => (a.prazo || '9999') < (b.prazo || '9999') ? -1 : (a.prazo || '9999') > (b.prazo || '9999') ? 1 : ({ alta:0, media:1, baixa:2 }[a.prioridade] ?? 1) - ({ alta:0, media:1, baixa:2 }[b.prioridade] ?? 1)).slice(0, 8);
+  const quando = p => !p ? 'sem prazo' : p < hoje ? 'atrasada · ' + fmtData(p) : p === hoje ? 'hoje' : fmtData(p);
+  $('#iTarefas').innerHTML = prox.length ? prox.map(t => `<div class="irow"><button class="ichk" data-feito="${t.id}" title="Marcar como concluída"></button>
+      <span class="grow" data-abrir-t="${t.id}"><b>${esc(t.titulo)}</b><small>${esc(nomeStatus(t))} · ${quando(t.prazo)}${t.hora ? ' às ' + t.hora.slice(0, 5) : ''}</small></span>
+      <span class="iprio p-${t.prioridade || 'media'}">${PRIO[t.prioridade] || 'Média'}</span></div>`).join('')
+    : vazio('Nenhuma tarefa em aberto. Aproveite.');
+  { const cols = colsDo(S.quadroAtual), doQ = S.tarefas.filter(t => !S.quadroAtual || t.quadro_id === S.quadroAtual), tot = doQ.length || 1;
+    $('#iQuadro').innerHTML = cols.map(c => { const n = doQ.filter(t => t.status === c.id).length;
+      return `<div class="ibar"><div class="l"><span><i style="background:${c.cor}"></i>${esc(c.nome)}</span><b class="mono">${n}</b></div><div class="bar"><i style="width:${n / tot * 100}%;background:${c.cor}"></i></div></div>`; }).join(''); }
   const ini = hoje.slice(0, 7) + '-01', fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
-  const [fin, vag, conc, agd, hab] = await Promise.all([
-    sb.from('lancamentos').select('tipo,valor,pago').gte('data', ini).lte('data', fimMes),
-    sb.from('vagas').select('id,status,encontrada_em').eq('status', 'nova'),
-    sb.from('concursos').select('id,situacao,inscricoes_inicio,inscricoes_fim'),
+  const d6 = new Date(); d6.setDate(1); d6.setMonth(d6.getMonth() - 5);
+  const [fin, tot, orc, vag, conc, agd, hab] = await Promise.all([
+    sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(d6)).lte('data', fimMes),
+    sb.from('lancamentos').select('tipo,valor'),
+    sb.from('orcamentos').select('categoria,limite'),
+    sb.from('vagas').select('id,titulo,empresa,local,setor,status,encontrada_em,link').in('status', ['nova', 'salva']).order('encontrada_em', { ascending:false }),
+    sb.from('concursos').select('id,orgao,titulo,uf,situacao,vagas,salario,inscricoes_inicio,inscricoes_fim'),
     sb.from('gastos_agendados').select('*'),
-    sb.from('habitos').select('id,feitos')
+    sb.from('habitos').select('id,nome,cor,feitos,ordem').order('ordem')
   ]);
-  const L = fin.data || [], soma = f => L.filter(f).reduce((a, l) => a + Number(l.valor), 0);
-  const ent = soma(l => l.tipo === 'entrada'), sai = soma(l => l.tipo === 'saida'), apagar = soma(l => l.tipo === 'saida' && !l.pago);
-  $('#hsSaldo').textContent = brl(ent - sai); $('#hsSaldo').className = ent - sai >= 0 ? 'pos' : 'neg';
-  $('#hsSaldoSub').textContent = apagar ? `${brl(apagar)} a pagar` : `entrou ${brl(ent)} · saiu ${brl(sai)}`;
+  // Hábitos
+  const HB = hab.data || [], feitosHoje = HB.filter(x => (x.feitos || []).includes(hoje)).length;
+  $('#hsHab').textContent = HB.length ? `${feitosHoje}/${HB.length}` : '0';
+  $('#hsHabSub').textContent = HB.length ? (feitosHoje === HB.length ? 'todos feitos hoje' : pl(HB.length - feitosHoje, 'falta hoje', 'faltam hoje')) : 'nenhum hábito ainda';
+  $('#iHabitos').innerHTML = HB.length ? HB.map(x => { const ok = (x.feitos || []).includes(hoje);
+      return `<div class="ihab ${ok ? 'ok' : ''}" data-ir="habitos"><i style="background:${esc(x.cor || 'var(--accent)')}"></i><span>${esc(x.nome)}</span><small>${ok ? 'feito' : 'pendente'}</small></div>`; }).join('')
+    : vazio('Crie hábitos na aba Hábitos.');
+  // Finanças
+  const ml = new Date().toLocaleDateString('pt-BR', { month:'long', year:'numeric' }); $('#iFinMes').textContent = ml.charAt(0).toUpperCase() + ml.slice(1);
+  const T = tot.data || [], somaT = f => T.filter(f).reduce((a, l) => a + Number(l.valor), 0), st = somaT(l => l.tipo === 'entrada') - somaT(l => l.tipo === 'saida');
+  $('#hsTotal').textContent = brl(st); $('#hsTotal').className = st >= 0 ? 'pos' : 'neg';
+  renderFinHome(fin.data || [], hoje, orc.data || []);
   { const d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
     const oc = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimMes).map(() => Number(g.valor)));
     $('#hsGuardar').textContent = brl(oc.reduce((a, v) => a + v, 0));
     $('#hsGuardarSub').textContent = oc.length ? pl(oc.length, 'gasto agendado até o fim do mês', 'gastos agendados até o fim do mês') : 'nenhum gasto agendado'; }
-  const VN = vag.data || [];
+  // Vagas e concursos
+  const VA = vag.data || [], VN = VA.filter(v => v.status === 'nova'), VS = VA.filter(v => v.status === 'salva');
   const desdeOntem = VN.filter(v => v.encontrada_em >= new Date(Date.now() - 864e5).toISOString()).length;
   $('#hsVagas').textContent = VN.length;
   $('#hsVagasSub').textContent = desdeOntem ? `${desdeOntem} nas últimas 24 h` : VN.length ? 'nenhuma nas últimas 24 h' : 'nenhuma nova';
-  const CA = (conc.data || []).filter(c => (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje) && c.situacao !== 'encerrado');
+  $('#hsSalvas').textContent = VS.length; $('#hsSalvasSub').textContent = VS.length ? 'esperando você se candidatar' : 'nenhuma salva';
+  $('#iVagas').innerHTML = VN.length ? VN.slice(0, 7).map(v => `<div class="irow" data-ir="vagas"><span class="grow"><b>${esc(v.titulo)}</b><small>${esc([v.empresa, v.local, v.setor].filter(Boolean).join(' · ') || 'Sem detalhes')}</small></span>
+      ${v.link ? `<a class="btn ghost ilink" href="${esc(v.link)}" target="_blank" rel="noopener">Ver</a>` : ''}</div>`).join('')
+    + (VN.length > 7 ? `<button class="imais" data-ir="vagas">Ver todas as ${VN.length} vagas</button>` : '')
+    : vazio('Nenhuma vaga nova por enquanto.');
+  const CC = conc.data || [];
+  const CA = CC.filter(c => (!c.inscricoes_fim || c.inscricoes_fim >= hoje) && (!c.inscricoes_inicio || c.inscricoes_inicio <= hoje) && c.situacao !== 'encerrado' && c.situacao !== 'previsto')
+    .sort((a, b) => (a.inscricoes_fim || '9999') < (b.inscricoes_fim || '9999') ? -1 : 1);
   const lim = isoLocal(new Date(Date.now() + 7 * 864e5)), fecham = CA.filter(c => c.inscricoes_fim && c.inscricoes_fim <= lim).length;
-  const prev = (conc.data || []).filter(c => c.situacao === 'previsto' || (c.inscricoes_inicio && c.inscricoes_inicio > hoje)).length;
-  $('#hsConc').textContent = CA.length;
-  $('#hsConcSub').textContent = [fecham ? `${fecham} fecha${fecham === 1 ? '' : 'm'} em 7 dias` : '', prev ? pl(prev, 'previsto', 'previstos') : ''].filter(Boolean).join(' · ') || 'DF e Goiás';
-  const HB = hab.data || [], feitosHoje = HB.filter(x => (x.feitos || []).includes(hoje)).length;
-  $('#hsHab').textContent = HB.length ? `${feitosHoje}/${HB.length}` : '0';
-  $('#hsHabSub').textContent = HB.length ? (feitosHoje === HB.length ? 'todos feitos hoje' : pl(HB.length - feitosHoje, 'falta hoje', 'faltam hoje')) : 'nenhum hábito ainda';
-  const cb = $('#hsCadBox');
+  const prev = CC.filter(c => c.situacao === 'previsto' || (c.inscricoes_inicio && c.inscricoes_inicio > hoje)).length;
+  $('#hsConc').textContent = CA.length; $('#hsConcSub').textContent = fecham ? `${fecham} fecha${fecham === 1 ? '' : 'm'} em 7 dias` : 'DF e Goiás';
+  $('#hsPrev').textContent = prev;
+  $('#iConc').innerHTML = CA.length ? CA.slice(0, 7).map(c => { const urg = c.inscricoes_fim && c.inscricoes_fim <= lim;
+      return `<div class="irow" data-iconc="1"><span class="grow"><b>${esc(c.orgao || c.titulo || 'Concurso')}${c.uf ? ' <span class="iuf">' + esc(c.uf) + '</span>' : ''}</b><small>${esc([c.titulo && c.orgao ? c.titulo : '', c.vagas ? c.vagas + ' vagas' : '', c.salario || ''].filter(Boolean).join(' · ') || 'Veja o edital')}</small></span>
+      <span class="idata ${urg ? 'urg' : ''}">${c.inscricoes_fim ? 'até ' + fmtData(c.inscricoes_fim) : 'sem data'}</span></div>`; }).join('')
+    : vazio('Nenhum concurso com inscrição aberta agora.');
+  // Administração
+  const adm = $('#isAdm');
   if (AG.admin) {
-    cb.hidden = false;
+    adm.hidden = false;
+    $('#hsPed').textContent = AG.pendentes.length; $('#hsPedSub').textContent = AG.pendentes.length ? 'aguardando sua decisão' : 'nenhum pendente';
+    $('#iPedidos').innerHTML = htmlPedidosAgenda();
     const { data } = await sb.rpc('listar_cadastros');
-    $('#hsCad').textContent = (data || []).length;
-    $('#hsCadSub').textContent = AG.pendentes.length ? pl(AG.pendentes.length, 'pedido de agenda aguardando', 'pedidos de agenda aguardando') : 'nenhum pedido pendente';
-  } else cb.hidden = true;
+    $('#hsCad').textContent = (data || []).length; $('#hsCadSub').textContent = 'contas no site';
+  } else adm.hidden = true;
 }
 const CORES_GRAF = ['#7c6cff','#22c55e','#f97316','#3b82f6','#ec4899','#eab308','#14b8a6','#ef4444','#8b5cf6','#64748b'];
-function renderFinHome(L, hoje){
+function renderFinHome(L, hoje, ORC){
   const mes = hoje.slice(0, 7);
   const doMes = L.filter(l => l.data.slice(0, 7) === mes), soma = (arr, f) => arr.filter(f).reduce((a, l) => a + Number(l.valor), 0);
   const ent = soma(doMes, l => l.tipo === 'entrada'), sai = soma(doMes, l => l.tipo === 'saida'), apagar = soma(doMes, l => l.tipo === 'saida' && !l.pago);
   $('#hsSaldo').textContent = brl(ent - sai); $('#hsSaldo').className = ent - sai >= 0 ? 'pos' : 'neg';
-  $('#hsSaldoSub').textContent = apagar ? `${brl(apagar)} a pagar` : `entrou ${brl(ent)} · saiu ${brl(sai)}`;
-  if (!L.length) { $('#hFin').innerHTML = '<div class="hempty">Nenhum lançamento ainda. Cadastre entradas e saídas na aba Finanças para ver os gráficos aqui.</div>'; return; }
-  // Rosca: gastos do mês por categoria
+  $('#hsSaldoSub').textContent = `entrou ${brl(ent)} · saiu ${brl(sai)}${apagar ? ' · ' + brl(apagar) + ' a pagar' : ''}`;
   const porCat = {}; doMes.filter(l => l.tipo === 'saida').forEach(l => porCat[l.categoria || 'outros'] = (porCat[l.categoria || 'outros'] || 0) + Number(l.valor));
+  // Orçamento
+  const orc = Object.fromEntries(ORC.map(o => [o.categoria, Number(o.limite)])), totOrc = Object.values(orc).reduce((a, b) => a + b, 0);
+  const gastoOrc = Object.keys(orc).reduce((a, c) => a + (porCat[c] || 0), 0);
+  $('#hsOrc').textContent = totOrc ? brl(Math.max(0, totOrc - gastoOrc)) : brl(0);
+  $('#hsOrcSub').textContent = totOrc ? (gastoOrc > totOrc ? `passou ${brl(gastoOrc - totOrc)} do planejado` : `livre de ${brl(totOrc)} planejados`) : 'defina em Finanças';
+  $('#hsOrc').className = totOrc && gastoOrc > totOrc ? 'neg' : '';
+  $('#iOrc').innerHTML = totOrc ? Object.entries(orc).sort((a, b) => (porCat[b[0]] || 0) / b[1] - (porCat[a[0]] || 0) / a[1]).map(([c, limv]) => {
+      const v = porCat[c] || 0, pct = Math.round(v / limv * 100), cor = pct >= 100 ? 'var(--danger)' : pct >= 80 ? 'var(--paused)' : 'var(--done)';
+      return `<div class="ibar"><div class="l"><span>${esc(CATS.saida[c] || 'Outros')}</span><span class="mono">${brl(v)} <em>de ${brl(limv)}</em></span></div><div class="bar"><i style="width:${Math.min(pct, 100)}%;background:${cor}"></i></div></div>`; }).join('')
+    : '<div class="hempty">Nenhum orçamento definido. Em Finanças, use Editar orçamentos.</div>';
+  // Rosca
   let cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
   if (cats.length > 6) cats = [...cats.slice(0, 5), ['__resto', cats.slice(5).reduce((a, c) => a + c[1], 0)]];
   const R = 52, C = 2 * Math.PI * R; let acc = 0;
   const arcos = cats.map(([k, v], i) => { const fr = v / sai, d = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${CORES_GRAF[i]}" stroke-width="20" stroke-dasharray="${fr * C} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 70 70)"><title>${esc(k === '__resto' ? 'Outras' : CATS.saida[k] || k)}: ${brl(v)}</title></circle>`; acc += fr; return d; }).join('');
-  const rosca = sai ? `<div class="hf-rosca"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Gastos do mês por categoria"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--line)" stroke-width="20"/>${arcos}<text x="70" y="66" text-anchor="middle" class="hf-c1">Gastos</text><text x="70" y="84" text-anchor="middle" class="hf-c2">${brl(sai).replace('R$', '').trim()}</text></svg>
-      <ul class="hf-leg">${cats.map(([k, v], i) => `<li><i style="background:${CORES_GRAF[i]}"></i><span>${esc(k === '__resto' ? 'Outras' : CATS.saida[k] || k)}</span><b>${Math.round(v / sai * 100)}%</b></li>`).join('')}</ul></div>`
+  $('#iRosca').innerHTML = sai ? `<div class="hf-rosca"><svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="Gastos do mês por categoria"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--line)" stroke-width="20"/>${arcos}<text x="70" y="66" text-anchor="middle" class="hf-c1">Gastos</text><text x="70" y="84" text-anchor="middle" class="hf-c2">${brl(sai).replace('R$', '').trim()}</text></svg>
+      <ul class="hf-leg">${cats.map(([k, v], i) => `<li><i style="background:${CORES_GRAF[i]}"></i><span>${esc(k === '__resto' ? 'Outras' : CATS.saida[k] || k)}</span><b>${brl(v)}</b></li>`).join('')}</ul></div>`
     : '<div class="hempty">Sem gastos neste mês.</div>';
-  // Barras: entradas e saídas dos últimos 6 meses
+  // Barras
   const meses = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); meses.push(isoLocal(d).slice(0, 7)); }
   const serie = meses.map(m => { const x = L.filter(l => l.data.slice(0, 7) === m); return { m, e: soma(x, l => l.tipo === 'entrada'), s: soma(x, l => l.tipo === 'saida') }; });
   const max = Math.max(1, ...serie.map(x => Math.max(x.e, x.s)));
   const nomeMes = m => new Date(m + '-15').toLocaleDateString('pt-BR', { month:'short' }).replace('.', '');
-  const barras = `<div class="hf-barras"><div class="hf-tit">Entradas e saídas, últimos 6 meses</div><div class="hf-cols">${serie.map(x => `<div class="hf-col" title="${nomeMes(x.m)}: entrou ${brl(x.e)}, saiu ${brl(x.s)}"><div class="hf-par"><i class="e" style="height:${x.e / max * 100}%"></i><i class="s" style="height:${x.s / max * 100}%"></i></div><span>${nomeMes(x.m)}</span></div>`).join('')}</div>
-    <div class="hf-leg2"><span><i class="e"></i>Entradas</span><span><i class="s"></i>Saídas</span></div></div>`;
-  $('#hFin').innerHTML = `<div class="hf-res"><div><span>Entrou no mês</span><b class="pos">${brl(ent)}</b></div><div><span>Saiu no mês</span><b class="neg">${brl(sai)}</b></div><div><span>A pagar</span><b>${brl(apagar)}</b></div></div><div class="hf-graf">${rosca}${barras}</div>`;
+  $('#iBarras').innerHTML = `<div class="hf-cols">${serie.map(x => `<div class="hf-col" title="${nomeMes(x.m)}: entrou ${brl(x.e)}, saiu ${brl(x.s)}"><div class="hf-par"><i class="e" style="height:${x.e / max * 100}%"></i><i class="s" style="height:${x.s / max * 100}%"></i></div><span>${nomeMes(x.m)}</span></div>`).join('')}</div>
+    <div class="hf-leg2"><span><i class="e"></i>Entradas</span><span><i class="s"></i>Saídas</span></div>`;
 }
 async function renderCadastrosHome(){
   if (!AG.admin || !$('#hCad')) return;
@@ -1951,6 +2092,7 @@ async function renderCadastrosHome(){
     <span class="cad-info"><small>Cadastro em ${quando(p.criado_em)}</small><small>Último acesso: ${quando(p.ultimo_acesso)}</small>${p.agenda ? `<small class="ped-st ${p.agenda}">${ag[p.agenda]}</small>` : ''}</span></div>`).join('');
 }
 document.getElementById('viewInicio').addEventListener('click', async e => {
+  if (e.target.closest('a[href]')) return;
   if (e.target.closest('[data-iconc]')) { trocarAba('vagas'); return setTimeout(() => document.querySelector('[data-vm="concursos"]')?.click(), 60); }
   if (e.target.closest('[data-icad]')) { abrirConfig(); return setTimeout(() => document.querySelector('[data-pg="adm"]')?.click(), 60); }
   if (e.target.closest('[data-ir-ga]')) { trocarAba('financas'); return setTimeout(() => document.querySelector('[data-fv="agenda"]')?.click(), 60); }
@@ -1958,6 +2100,8 @@ document.getElementById('viewInicio').addEventListener('click', async e => {
   const f = e.target.closest('[data-feito]'); if (f) { await moverTarefa(f.dataset.feito, 'concluido'); toast('Tarefa concluída'); return renderInicio(); }
   const t = e.target.closest('[data-abrir-t]'); if (t) return abrirTarefa(S.tarefas.find(x => x.id === t.dataset.abrirT));
   const es = e.target.closest('[data-abrir-est]'); if (es) { E.atual = es.dataset.abrirEst; E.editando = false; return trocarAba('estudos'); }
+  const dec = e.target.closest('[data-dec]');
+  if (dec) { const id = dec.closest('[data-ped]').dataset.ped; if (await decidirAcessoAgenda(id, dec.dataset.dec === '1')) renderInicio(); return; }
   if (e.target.closest('#hCmd')) abrirComandos();
 });
 const semAcento = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -3624,6 +3768,11 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'5.1', data:'02/12/2026', titulo:'Início em seções', itens:[
+    'O Início virou uma página em partes que você vai descendo: primeiro Finanças, com saldo total, saldo do mês, orçamento, gráfico de gastos por categoria, barras de orçamento e entradas e saídas dos últimos 6 meses.',
+    'Depois Tarefas e rotina, com as próximas tarefas (dá para concluir direto dali), o resumo do quadro e os hábitos do dia. Em seguida Vagas e concursos, com as vagas mais recentes e os concursos com inscrição aberta.',
+    'No final fica Administração, com os pedidos de acesso ao Google Agenda para aprovar ou recusar ali mesmo.',
+  ]},
   { versao:'5.0', data:'02/12/2026', titulo:'Patrimônio só com bens', itens:[
     'A aba Patrimônio agora mostra apenas os seus bens. A parte de contas bancárias saiu.',
     'Cada bem tem uma categoria: Dinheiro em espécie, Imóveis, Veículos, Eletrônicos, Móveis e eletrodomésticos, Joias e relógios, Roupas e acessórios, Ferramentas e equipamentos, Colecionáveis ou Outros. Um painel mostra quanto você tem em cada uma.',
