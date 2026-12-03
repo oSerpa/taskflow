@@ -1234,7 +1234,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
         <button class="ikpi" data-ir="financas"><span>Saldo em conta</span><b id="hsTotal">R$ 0,00</b><small>tudo que entrou menos tudo que saiu, já pago</small></button>
         <button class="ikpi" data-ir="financas"><span>Saldo do mês</span><b id="hsSaldo">R$ 0,00</b><small id="hsSaldoSub"></small></button>
         <button class="ikpi" data-ir="financas"><span>Orçamento do mês</span><b id="hsOrc">R$ 0,00</b><small id="hsOrcSub"></small></button>
-        <button class="ikpi" data-ir-ga="1"><span>Guardar por mês</span><b id="hsGuardar">R$ 0,00</b><small id="hsGuardarSub"></small></button>
+        <button class="ikpi" data-ir-ga="1"><span>Guardar este mês</span><b id="hsGuardar">R$ 0,00</b><small id="hsGuardarSub"></small></button>
       </div>
       <div class="igrid g4">
         <div class="ipanel"><h3>Gastos por categoria</h3><div id="iRosca"></div></div>
@@ -1351,7 +1351,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <div class="fin-card"><span>Saldo em conta</span><b class="mono" id="fConta">R$ 0,00</b><small>tudo que entrou menos tudo que saiu, já pago</small></div>
       <div class="fin-card"><span>Saldo do mês</span><b class="mono" id="fSaldo">R$ 0,00</b><small id="fSaldoSub"></small></div>
       <div class="fin-card"><span>A pagar</span><b class="mono" id="fPend">R$ 0,00</b><small id="fPendSub"></small></div>
-      <div class="fin-card"><span>Guardar por mês</span><b class="mono" id="fGuard">R$ 0,00</b><small id="fGuardSub"></small></div>
+      <div class="fin-card"><span>Guardar este mês</span><b class="mono" id="fGuard">R$ 0,00</b><small id="fGuardSub"></small></div>
     </div>
     <div class="fr-grid">
       <section class="panel"><div class="panel-h"><h3>Gastos por categoria</h3><span class="sp"></span><span class="meta" id="fRoscaMes"></span></div><div id="fRosca" class="fr-pad"></div></section>
@@ -2155,9 +2155,8 @@ async function renderInicio(){
   renderFinHome(fin.data || [], hoje, orc.data || []);
   { const d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
     const oc = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimMes).map(() => Number(g.valor)));
-    const pm = (mts.data || []).reduce((a, x) => a + ritmoMeta(x, hoje).mensal, 0);
-    $('#hsGuardar').textContent = brl(oc.reduce((a, v) => a + v, 0) + pm);
-    $('#hsGuardarSub').textContent = 'gastos agendados + metas'; }
+    $('#hsGuardar').textContent = brl(oc.reduce((a, v) => a + v, 0));
+    $('#hsGuardarSub').textContent = oc.length ? pl(oc.length, 'gasto agendado até o fim do mês', 'gastos agendados até o fim do mês') : 'nenhum gasto agendado'; }
   // Vagas e concursos
   const VA = vag.data || [], VN = VA.filter(v => v.status === 'nova'), VS = VA.filter(v => v.status === 'salva');
   const desdeOntem = VN.filter(v => v.encontrada_em >= new Date(Date.now() - 864e5).toISOString()).length;
@@ -2731,14 +2730,12 @@ async function renderFinResumo(){
     : '<div class="hempty">Nada para pagar até o fim do mês.</div>';
   // O que guardar: agendados do mês + ritmo das metas
   const gaMes = itens.filter(x => x.tipo === 'ga').reduce((a, x) => a + x.valor, 0);
-  const M = mt.data || [], metasMes = M.reduce((a, x) => a + ritmoMeta(x, hoje).mensal, 0);
-  $('#fGuard').textContent = brl(gaMes + metasMes);
-  $('#fGuardSub').textContent = 'gastos agendados + metas';
-  const comRitmo = M.filter(x => ritmoMeta(x, hoje).mensal > 0);
-  $('#fGuardar').innerHTML = `<div class="fr-it" data-fvir="agenda"><span class="grow">Gastos agendados<small>para cobrir o que vence até o fim do mês</small></span><b class="mono">${brl(gaMes)}</b></div>`
-    + comRitmo.map(x => `<div class="fr-it" data-fvir="metas"><span class="grow">${esc(x.nome)}<small>meta até ${fmtData(x.prazo)}</small></span><b class="mono">${brl(ritmoMeta(x, hoje).mensal)}</b></div>`).join('')
-    + (M.length && !comRitmo.length ? '<div class="meta" style="padding:8px 0">Suas metas não têm prazo, então não dá para calcular quanto guardar por mês.</div>' : '')
-    + `<div class="fr-tot fim"><span>Total por mês</span><b class="mono">${brl(gaMes + metasMes)}</b></div>`;
+  const M = mt.data || [], gaIt = itens.filter(x => x.tipo === 'ga');
+  $('#fGuard').textContent = brl(gaMes);
+  $('#fGuardSub').textContent = gaIt.length ? `${gaIt.length} gasto${gaIt.length === 1 ? '' : 's'} agendado${gaIt.length === 1 ? '' : 's'} até o fim do mês` : 'nenhum gasto agendado';
+  $('#fGuardar').innerHTML = gaIt.length ? gaIt.map(x => `<div class="fr-it" data-fvir="agenda"><span class="fr-dt ${x.dt < hoje ? 'neg' : ''}">${fmtData(x.dt)}</span><span class="grow">${esc(x.nome)}<small>${x.dt < hoje ? 'atrasado' : 'gasto agendado'}</small></span><b class="mono">${brl(x.valor)}</b></div>`).join('')
+    + `<div class="fr-tot fim"><span>Total a guardar no mês</span><b class="mono">${brl(gaMes)}</b></div>`
+    : '<div class="hempty">Nenhum gasto agendado até o fim do mês.</div>';
   $('#fMetas').innerHTML = metasHTML(M, hoje, 8);
 }
 function renderFin(){
@@ -3972,6 +3969,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'5.7', data:'03/12/2026', titulo:'Guardar só com gastos agendados', itens:[
+    'O "Guardar este mês" e o painel O que guardar agora contam só os gastos agendados. As metas continuam mostrando quanto guardar por mês, mas no resumo delas, sem entrar nessa soma.',
+  ]},
   { versao:'5.6', data:'03/12/2026', titulo:'Categoria Carro', itens:[
     'Nova categoria Carro para gastos agendados, saídas e orçamentos.',
   ]},
