@@ -1050,6 +1050,28 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   [data-menu="vertical"].menu-recolhido .top-right .me{flex-basis:auto;padding:0 0 4px}
   [data-menu="vertical"].menu-recolhido .top-right .me .name,[data-menu="vertical"].menu-recolhido #sairBtn{display:none}
 }
+
+/* Barras de rolagem discretas */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 22%,transparent) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 38%,transparent)}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* Quadro maior (v5.3) */
+@media (min-width:701px){
+  .board{gap:16px;padding-bottom:10px}
+  .col{min-height:calc(100vh - 230px);border-radius:16px}
+  .col-h{padding:14px 16px}
+  .col-b{padding:4px 12px 14px;gap:12px}
+  .card{padding:16px 16px 14px;gap:10px;border-radius:14px;min-height:96px}
+  .card .t{font-size:15px;line-height:1.35}
+  .col-nova{min-height:calc(100vh - 230px);flex-direction:column;font-size:0;gap:0;border-radius:16px}
+  .col-nova svg{width:18px;height:18px}
+}
+.col-nova{position:relative}
+.card.done{opacity:.5;filter:saturate(.4)}
+.card.done:hover{opacity:.85;filter:none}
 </style>
 </head>
 <body>
@@ -1784,7 +1806,7 @@ function renderQuadro(){
   const pesoP = { alta:0, media:1, baixa:2 };
   const cols = colsDo();
   const ids = new Set(cols.map(c => c.id));
-  $('#board').style.gridTemplateColumns = `repeat(${cols.length}, minmax(250px, 1fr)) 150px`;
+  $('#board').style.gridTemplateColumns = `repeat(${cols.length}, minmax(240px, 1fr)) 64px`;
   $('#board').innerHTML = cols.map((c, i) => {
     let ts = lista.filter(t => t.status === c.id || (i === 0 && !ids.has(t.status)));
     ts = c.id === 'concluido'
@@ -1794,7 +1816,7 @@ function renderQuadro(){
       <div class="col-h"><span class="dot" style="background:${c.cor}"></span><span class="col-nome" data-coled="${c.id}" title="Clique para editar">${esc(c.nome)}</span><span class="n">${ts.length}</span><span class="sp"></span><button class="col-btn" data-coled="${c.id}" title="Editar coluna">&#8943;</button></div>
       <div class="col-b" data-col="${c.id}">${ts.length ? ts.map(t => cardHTML(t, hoje)).join('') : `<div class="empty"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/></svg>${c.id==='concluido'?'Nada concluído ainda':'Sem tarefas'}</div>`}</div>
     </section>`;
-  }).join('') + '<button class="col-nova" id="colNova"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Adicionar coluna</button>';
+  }).join('') + '<button class="col-nova" id="colNova"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Adicionar coluna</button>'.replace('<button class="col-nova" id="colNova">', '<button class="col-nova" id="colNova" title="Adicionar coluna" aria-label="Adicionar coluna">');
 }
 async function salvarColunas(cols){
   const q = S.quadros.find(x => x.id === S.quadroAtual); if (!q) return false;
@@ -3805,6 +3827,11 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'5.3', data:'03/12/2026', titulo:'Quadro maior', itens:[
+    'As colunas do quadro agora ocupam a altura da tela e os cartões das tarefas ficaram maiores, com o título mais legível.',
+    'Tarefas em Concluído aparecem mais apagadas, para destacar o que ainda falta fazer.',
+    'As barras de rolagem ficaram finas e discretas, sem aquele fundo branco no tema escuro.',
+  ]},
   { versao:'5.2', data:'03/12/2026', titulo:'Uma tela por parte e menu recolhível', itens:[
     'No computador, cada parte do Início ocupa a tela inteira e a rolagem para certinho no começo da próxima, sem nada cortado no meio.',
     'O menu lateral agora recolhe: use o botão ao lado do nome Taskflow para deixar só os ícones. O site lembra a sua escolha.',
