@@ -1013,6 +1013,43 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   #viewInicio .hf-rosca{flex-direction:column;align-items:stretch}
   #viewInicio .hf-rosca svg{align-self:center}
 }
+
+/* Início: uma tela por seção (v5.2) */
+#viewInicio .isec{border-top:0}
+@media (min-width:901px) and (min-height:600px){
+  html:has(#viewInicio:not(.hidden)){scroll-snap-type:y mandatory}
+  #viewInicio{padding-top:0;padding-bottom:0}
+  #viewInicio .isec,#viewInicio .isec:first-of-type{min-height:100vh;box-sizing:border-box;padding:32px 0 28px;scroll-snap-align:start;scroll-snap-stop:always}
+  #viewInicio .isec:first-of-type{padding-top:24px}
+  #viewInicio .isec>.head{margin-bottom:6px}
+  #viewInicio .isec .igrid,#viewInicio #isAdm>.ipanel{flex:1}
+  #viewInicio .igrid>.ipanel,#viewInicio .icol>.ipanel{display:flex;flex-direction:column}
+  #viewInicio .icol>.ipanel{flex:1}
+  #viewInicio #iBarras{flex:1;display:flex;flex-direction:column}
+  #viewInicio #iRosca{flex:1;display:flex;align-items:center}#viewInicio #iRosca .hf-rosca{flex:1}#viewInicio #iRosca svg{flex:none}
+  #viewInicio #iBarras .hf-cols{flex:1;min-height:150px;height:auto}
+}
+/* Menu lateral recolhível */
+.recolher-btn{display:none}
+@media (min-width:901px){
+  [data-menu="vertical"] .brand{position:relative;align-items:center;flex-wrap:nowrap}
+  [data-menu="vertical"] .brand .team-name:empty{display:none}
+  [data-menu="vertical"] .recolher-btn{display:grid;place-items:center;margin-left:auto;width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;padding:0}
+  [data-menu="vertical"] .recolher-btn:hover{background:var(--surface);color:var(--ink)}
+  [data-menu="vertical"] .top,[data-menu="vertical"] #appView{transition:width .2s ease,padding-left .2s ease}
+  [data-menu="vertical"].menu-recolhido .top{width:68px}
+  [data-menu="vertical"].menu-recolhido #appView{padding-left:68px}
+  [data-menu="vertical"].menu-recolhido .top-in{padding-left:10px;padding-right:10px}
+  [data-menu="vertical"].menu-recolhido .brand{flex-direction:column;padding:0;gap:10px}
+  [data-menu="vertical"].menu-recolhido .brand-tx,[data-menu="vertical"].menu-recolhido .brand .team-name{display:none}
+  [data-menu="vertical"].menu-recolhido .recolher-btn{margin:0}
+  [data-menu="vertical"].menu-recolhido .recolher-btn svg{transform:scaleX(-1)}
+  [data-menu="vertical"].menu-recolhido .tab{justify-content:center;padding:10px 0}
+  [data-menu="vertical"].menu-recolhido .tab>span{display:none}
+  [data-menu="vertical"].menu-recolhido .top-right{flex-direction:column;align-items:center;padding:12px 0 0}
+  [data-menu="vertical"].menu-recolhido .top-right .me{flex-basis:auto;padding:0 0 4px}
+  [data-menu="vertical"].menu-recolhido .top-right .me .name,[data-menu="vertical"].menu-recolhido #sairBtn{display:none}
+}
 </style>
 </head>
 <body>
@@ -1076,7 +1113,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 <section id="appView" class="hidden">
   <header class="top"><div class="top-in">
     <button class="rail-btn" id="railBtn" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span><span>Taskflow</span><span class="team-name" id="teamName"></span></div>
+    <div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span><span class="brand-tx">Taskflow</span><span class="team-name" id="teamName"></span><button class="recolher-btn" id="recolherBtn" type="button" title="Recolher menu" aria-label="Recolher menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m16 10-2 2 2 2"/></svg></button></div>
     <nav class="tabs">
       <button class="tab on" data-tab="inicio"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
       <button class="tab" data-tab="quadro"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="11" rx="1.5"/></svg><span>Quadro</span></button>
@@ -1100,10 +1137,10 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
   <button class="fab hidden" id="fab" aria-label="Adicionar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
   <main class="wrap" id="viewInicio">
-    <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
-      <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
 
     <section class="isec" id="isFin">
+      <div class="head"><div><h1 id="hSaud">Olá</h1><div class="date" id="hData"></div></div>
+      <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
       <header class="isec-h"><div><span class="isec-n">01</span><h2>Finanças</h2><p id="iFinMes"></p></div><button class="btn" data-ir="financas">Abrir Finanças</button></header>
       <div class="ikpis">
         <button class="ikpi" data-ir="financas"><span>Saldo total</span><b id="hsTotal">R$ 0,00</b><small>tudo que entrou menos tudo que saiu</small></button>
@@ -3768,6 +3805,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'5.2', data:'03/12/2026', titulo:'Uma tela por parte e menu recolhível', itens:[
+    'No computador, cada parte do Início ocupa a tela inteira e a rolagem para certinho no começo da próxima, sem nada cortado no meio.',
+    'O menu lateral agora recolhe: use o botão ao lado do nome Taskflow para deixar só os ícones. O site lembra a sua escolha.',
+  ]},
   { versao:'5.1', data:'02/12/2026', titulo:'Início em seções', itens:[
     'O Início virou uma página em partes que você vai descendo: primeiro Finanças, com saldo total, saldo do mês, orçamento, gráfico de gastos por categoria, barras de orçamento e entradas e saídas dos últimos 6 meses.',
     'Depois Tarefas e rotina, com as próximas tarefas (dá para concluir direto dali), o resumo do quadro e os hábitos do dia. Em seguida Vagas e concursos, com as vagas mais recentes e os concursos com inscrição aberta.',
@@ -3938,6 +3979,17 @@ function mostrarNovidades(forcar){
   $('#novidOk').onclick = ok;
   $('#ov').addEventListener('mousedown', e => { if (e.target.id === 'ov') ok(); });
 }
+
+// Menu lateral recolhível (lembra a escolha neste aparelho)
+(() => {
+  const root = document.documentElement;
+  try { if (localStorage.getItem('tf_menu_recolhido') === '1') root.classList.add('menu-recolhido'); } catch(e){}
+  const btn = document.getElementById('recolherBtn');
+  const atualizar = () => { const r = root.classList.contains('menu-recolhido'); btn.title = r ? 'Expandir menu' : 'Recolher menu'; btn.setAttribute('aria-label', btn.title);
+    document.querySelectorAll('.top .tab').forEach(t => { t.title = r ? (t.querySelector('span')?.textContent || '') : ''; }); };
+  btn.onclick = () => { root.classList.toggle('menu-recolhido'); try { localStorage.setItem('tf_menu_recolhido', root.classList.contains('menu-recolhido') ? '1' : '0'); } catch(e){} atualizar(); };
+  atualizar();
+})();
 </script>
 </body>
 </html>
