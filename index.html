@@ -1072,6 +1072,37 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
 .col-nova{position:relative}
 .card.done{opacity:.5;filter:saturate(.4)}
 .card.done:hover{opacity:.85;filter:none}
+
+/* Visão geral de Finanças (v5.4) */
+.fr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.fr-grid .fr-largo{grid-column:1/-1}
+@media (min-width:1300px){.fr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.fr-grid .panel:nth-child(1),.fr-grid .panel:nth-child(2){grid-column:span 2}.fr-grid .fr-largo{grid-column:span 2}}
+@media (max-width:900px){.fr-grid{grid-template-columns:1fr}.fr-grid .panel{grid-column:auto !important}}
+.fr-pad{padding:14px 16px 16px}
+.fr-grid .hf-rosca{display:flex;align-items:center;gap:20px}
+.hf-leg em{font-style:normal;color:var(--muted);font-size:11.5px;min-width:34px;text-align:right}
+.fr-it{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.fr-it:first-child,.fr-tot+.fr-it{border-top:0}
+.fr-it .grow{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;text-overflow:ellipsis}
+.fr-it small{font-size:12px;color:var(--muted)}
+.fr-it:hover .grow{color:var(--accent)}
+.fr-dt{font-size:12px;color:var(--muted);width:46px;flex:none}.fr-dt.neg{color:var(--danger);font-weight:600}
+.fr-tot{display:flex;justify-content:space-between;align-items:baseline;padding:0 0 10px;font-size:13px;color:var(--muted)}
+.fr-tot b{font-size:18px;color:var(--ink)}
+.fr-tot.fim{padding:12px 0 0;border-top:1px solid var(--line-2);margin-top:4px}
+.fr-meta{margin-top:14px}.fr-meta:first-child{margin-top:0}
+.fr-meta .l{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:6px}
+.fr-meta .l em{font-style:normal;color:var(--muted)}
+.fr-meta small{display:block;margin-top:5px;font-size:12px;color:var(--muted)}
+#fRosca .hempty,#fPagar .hempty{padding:6px 0}
+#viewInicio .igrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#viewInicio .igrid.g4 .hf-rosca{flex-direction:column;align-items:stretch;gap:12px}
+#viewInicio .igrid.g4 .hf-rosca svg{align-self:center}
+#viewInicio [data-ir-metas]{cursor:pointer}
+#viewInicio .igrid.g4 .ibar .l,#viewInicio .igrid.g4 .fr-meta .l{flex-direction:column;align-items:flex-start;gap:1px}
+#viewInicio .igrid.g4 .ibar .l .mono,#viewInicio .igrid.g4 .fr-meta .l .mono{font-size:12px;color:var(--muted)}
+@media (max-width:1400px){#viewInicio .igrid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}#viewInicio .igrid.g4 .hf-rosca{flex-direction:row;align-items:center}}
+@media (max-width:1000px){#viewInicio .igrid.g4{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1165,15 +1196,16 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
       <button class="btn" id="hCmd" title="Paleta de comandos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou criar <kbd>Ctrl K</kbd></button></div>
       <header class="isec-h"><div><span class="isec-n">01</span><h2>Finanças</h2><p id="iFinMes"></p></div><button class="btn" data-ir="financas">Abrir Finanças</button></header>
       <div class="ikpis">
-        <button class="ikpi" data-ir="financas"><span>Saldo total</span><b id="hsTotal">R$ 0,00</b><small>tudo que entrou menos tudo que saiu</small></button>
+        <button class="ikpi" data-ir="financas"><span>Saldo em conta</span><b id="hsTotal">R$ 0,00</b><small>tudo que entrou menos tudo que saiu, já pago</small></button>
         <button class="ikpi" data-ir="financas"><span>Saldo do mês</span><b id="hsSaldo">R$ 0,00</b><small id="hsSaldoSub"></small></button>
         <button class="ikpi" data-ir="financas"><span>Orçamento do mês</span><b id="hsOrc">R$ 0,00</b><small id="hsOrcSub"></small></button>
-        <button class="ikpi" data-ir-ga="1"><span>Guardar este mês</span><b id="hsGuardar">R$ 0,00</b><small id="hsGuardarSub"></small></button>
+        <button class="ikpi" data-ir-ga="1"><span>Guardar por mês</span><b id="hsGuardar">R$ 0,00</b><small id="hsGuardarSub"></small></button>
       </div>
-      <div class="igrid g3">
+      <div class="igrid g4">
         <div class="ipanel"><h3>Gastos por categoria</h3><div id="iRosca"></div></div>
         <div class="ipanel"><h3>Orçamento por categoria</h3><div id="iOrc"></div></div>
         <div class="ipanel"><h3>Entradas e saídas, últimos 6 meses</h3><div id="iBarras"></div></div>
+        <div class="ipanel" data-ir-metas="1"><h3>Metas</h3><div id="iMetas"></div></div>
       </div>
     </section>
 
@@ -1281,24 +1313,28 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adju
     </div>
     <div id="fvGeral">
     <div class="fin-cards">
-      <div class="fin-card"><span>Entradas</span><b class="mono pos" id="fEnt">R$ 0,00</b></div>
-      <div class="fin-card"><span>Saídas</span><b class="mono neg" id="fSai">R$ 0,00</b></div>
-      <div class="fin-card"><span>Saldo do mês</span><b class="mono" id="fSaldo">R$ 0,00</b></div>
-      <div class="fin-card"><span>A pagar</span><b class="mono" id="fPend">R$ 0,00</b></div>
+      <div class="fin-card"><span>Saldo em conta</span><b class="mono" id="fConta">R$ 0,00</b><small>tudo que entrou menos tudo que saiu, já pago</small></div>
+      <div class="fin-card"><span>Saldo do mês</span><b class="mono" id="fSaldo">R$ 0,00</b><small id="fSaldoSub"></small></div>
+      <div class="fin-card"><span>A pagar</span><b class="mono" id="fPend">R$ 0,00</b><small id="fPendSub"></small></div>
+      <div class="fin-card"><span>Guardar por mês</span><b class="mono" id="fGuard">R$ 0,00</b><small id="fGuardSub"></small></div>
     </div>
-    <div class="fin-grid">
-      <section class="panel">
-        <div class="panel-h"><h3>Lançamentos</h3><span class="sp"></span>
-          <button class="btn" id="fNovaEnt">+ Entrada</button>
-          <button class="btn primary" id="fNovaSai">+ Saída</button>
-        </div>
-        <div id="fLista"></div>
-      </section>
+    <div class="fr-grid">
+      <section class="panel"><div class="panel-h"><h3>Gastos por categoria</h3><span class="sp"></span><span class="meta" id="fRoscaMes"></span></div><div id="fRosca" class="fr-pad"></div></section>
       <section class="panel">
         <div class="panel-h"><h3>Gastos e orçamento</h3><span class="sp"></span><button class="btn" id="fOrc" style="height:28px">Editar orçamentos</button></div>
         <div id="fCats" style="padding:4px 16px 16px"></div>
       </section>
+      <section class="panel"><div class="panel-h"><h3>O que pagar</h3><span class="sp"></span><button class="btn" data-fvir="agenda" style="height:28px">Gastos agendados</button></div><div id="fPagar" class="fr-pad"></div></section>
+      <section class="panel"><div class="panel-h"><h3>O que guardar</h3></div><div id="fGuardar" class="fr-pad"></div></section>
+      <section class="panel fr-largo"><div class="panel-h"><h3>Metas</h3><span class="sp"></span><button class="btn" data-fvir="metas" style="height:28px">Ver metas</button></div><div id="fMetas" class="fr-pad"></div></section>
     </div>
+    <section class="panel" style="margin-top:14px">
+      <div class="panel-h"><h3>Lançamentos do mês</h3><span class="meta" style="margin-left:6px">entrou <b class="pos" id="fEnt">R$ 0,00</b> · saiu <b class="neg" id="fSai">R$ 0,00</b></span><span class="sp"></span>
+        <button class="btn" id="fNovaEnt">+ Entrada</button>
+        <button class="btn primary" id="fNovaSai">+ Saída</button>
+      </div>
+      <div id="fLista"></div>
+    </section>
     </div>
 
     <div id="fvClientes" class="hidden">
@@ -2048,15 +2084,17 @@ async function renderInicio(){
       return `<div class="ibar"><div class="l"><span><i style="background:${c.cor}"></i>${esc(c.nome)}</span><b class="mono">${n}</b></div><div class="bar"><i style="width:${n / tot * 100}%;background:${c.cor}"></i></div></div>`; }).join(''); }
   const ini = hoje.slice(0, 7) + '-01', fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
   const d6 = new Date(); d6.setDate(1); d6.setMonth(d6.getMonth() - 5);
-  const [fin, tot, orc, vag, conc, agd, hab] = await Promise.all([
+  const [fin, tot, orc, vag, conc, agd, hab, mts] = await Promise.all([
     sb.from('lancamentos').select('tipo,valor,pago,categoria,data').gte('data', isoLocal(d6)).lte('data', fimMes),
-    sb.from('lancamentos').select('tipo,valor'),
+    sb.from('lancamentos').select('tipo,valor,pago'),
     sb.from('orcamentos').select('categoria,limite'),
     sb.from('vagas').select('id,titulo,empresa,local,setor,status,encontrada_em,link').in('status', ['nova', 'salva']).order('encontrada_em', { ascending:false }),
     sb.from('concursos').select('id,orgao,titulo,uf,situacao,vagas,salario,inscricoes_inicio,inscricoes_fim'),
     sb.from('gastos_agendados').select('*'),
-    sb.from('habitos').select('id,nome,cor,feitos,ordem').order('ordem')
+    sb.from('habitos').select('id,nome,cor,feitos,ordem').order('ordem'),
+    sb.from('metas').select('*')
   ]);
+  $('#iMetas').innerHTML = metasHTML(mts.data || [], hoje, 4);
   // Hábitos
   const HB = hab.data || [], feitosHoje = HB.filter(x => (x.feitos || []).includes(hoje)).length;
   $('#hsHab').textContent = HB.length ? `${feitosHoje}/${HB.length}` : '0';
@@ -2066,13 +2104,14 @@ async function renderInicio(){
     : vazio('Crie hábitos na aba Hábitos.');
   // Finanças
   const ml = new Date().toLocaleDateString('pt-BR', { month:'long', year:'numeric' }); $('#iFinMes').textContent = ml.charAt(0).toUpperCase() + ml.slice(1);
-  const T = tot.data || [], somaT = f => T.filter(f).reduce((a, l) => a + Number(l.valor), 0), st = somaT(l => l.tipo === 'entrada') - somaT(l => l.tipo === 'saida');
+  const T = tot.data || [], somaT = f => T.filter(f).reduce((a, l) => a + Number(l.valor), 0), st = somaT(l => l.tipo === 'entrada' && l.pago !== false) - somaT(l => l.tipo === 'saida' && l.pago !== false);
   $('#hsTotal').textContent = brl(st); $('#hsTotal').className = st >= 0 ? 'pos' : 'neg';
   renderFinHome(fin.data || [], hoje, orc.data || []);
   { const d0 = isoLocal(new Date(Date.now() - 60 * 864e5));
     const oc = (agd.data || []).flatMap(g => ocorrencias(g, d0, fimMes).map(() => Number(g.valor)));
-    $('#hsGuardar').textContent = brl(oc.reduce((a, v) => a + v, 0));
-    $('#hsGuardarSub').textContent = oc.length ? pl(oc.length, 'gasto agendado até o fim do mês', 'gastos agendados até o fim do mês') : 'nenhum gasto agendado'; }
+    const pm = (mts.data || []).reduce((a, x) => a + ritmoMeta(x, hoje).mensal, 0);
+    $('#hsGuardar').textContent = brl(oc.reduce((a, v) => a + v, 0) + pm);
+    $('#hsGuardarSub').textContent = 'gastos agendados + metas'; }
   // Vagas e concursos
   const VA = vag.data || [], VN = VA.filter(v => v.status === 'nova'), VS = VA.filter(v => v.status === 'salva');
   const desdeOntem = VN.filter(v => v.encontrada_em >= new Date(Date.now() - 864e5).toISOString()).length;
@@ -2154,6 +2193,7 @@ document.getElementById('viewInicio').addEventListener('click', async e => {
   if (e.target.closest('a[href]')) return;
   if (e.target.closest('[data-iconc]')) { trocarAba('vagas'); return setTimeout(() => document.querySelector('[data-vm="concursos"]')?.click(), 60); }
   if (e.target.closest('[data-icad]')) { abrirConfig(); return setTimeout(() => document.querySelector('[data-pg="adm"]')?.click(), 60); }
+  if (e.target.closest('[data-ir-metas]')) { trocarAba('financas'); return setTimeout(() => document.querySelector('[data-fv="metas"]')?.click(), 60); }
   if (e.target.closest('[data-ir-ga]')) { trocarAba('financas'); return setTimeout(() => document.querySelector('[data-fv="agenda"]')?.click(), 60); }
   const ir = e.target.closest('[data-ir]'); if (ir) return trocarAba(ir.dataset.ir);
   const f = e.target.closest('[data-feito]'); if (f) { await moverTarefa(f.dataset.feito, 'concluido'); toast('Tarefa concluída'); return renderInicio(); }
@@ -2596,14 +2636,72 @@ async function carregarFin(){
   F.lista = data;
   const o = await sb.from('orcamentos').select('*'); F.orc = o.data || [];
   renderFin();
+  renderFinResumo();
   carregarFinExtras();
+}
+function roscaHTML(porCat, total){
+  let cats = Object.entries(porCat).filter(c => c[1] > 0).sort((a, b) => b[1] - a[1]);
+  if (!total || !cats.length) return '<div class="hempty">Sem gastos neste mês.</div>';
+  if (cats.length > 6) cats = [...cats.slice(0, 5), ['__resto', cats.slice(5).reduce((a, c) => a + c[1], 0)]];
+  const R = 52, C = 2 * Math.PI * R; let acc = 0; const nome = k => k === '__resto' ? 'Outras' : CATS.saida[k] || 'Outros';
+  const arcos = cats.map(([k, v], i) => { const fr = v / total, d = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${CORES_GRAF[i]}" stroke-width="20" stroke-dasharray="${fr * C} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 70 70)"><title>${esc(nome(k))}: ${brl(v)}</title></circle>`; acc += fr; return d; }).join('');
+  return `<div class="hf-rosca"><svg viewBox="0 0 140 140" width="150" height="150" style="flex:none" role="img" aria-label="Gastos por categoria"><circle r="${R}" cx="70" cy="70" fill="none" stroke="var(--line)" stroke-width="20"/>${arcos}<text x="70" y="66" text-anchor="middle" class="hf-c1">Gastos</text><text x="70" y="84" text-anchor="middle" class="hf-c2">${brl(total).replace('R$', '').trim()}</text></svg>
+    <ul class="hf-leg">${cats.map(([k, v], i) => `<li><i style="background:${CORES_GRAF[i]}"></i><span>${esc(nome(k))}</span><b>${brl(v)}</b><em>${Math.round(v / total * 100)}%</em></li>`).join('')}</ul></div>`;
+}
+function ritmoMeta(x, hoje){
+  const falta = Math.max(0, Number(x.objetivo) - Number(x.acumulado));
+  if (!x.prazo || !falta || x.prazo < hoje) return { falta, mensal: 0 };
+  const meses = Math.max(1, Math.round((new Date(x.prazo + 'T12:00') - new Date(hoje + 'T12:00')) / (30.4 * 864e5)));
+  return { falta, mensal: falta / meses };
+}
+function metasHTML(M, hoje, max = 6){
+  if (!M.length) return '<div class="hempty">Nenhuma meta ainda. Crie em Finanças, na aba Metas.</div>';
+  return M.slice().sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999')).slice(0, max).map(x => {
+    const obj = Number(x.objetivo), ac = Number(x.acumulado), pct = obj ? Math.min(100, ac / obj * 100) : 0, r = ritmoMeta(x, hoje);
+    const sub = pct >= 100 ? 'Meta alcançada' : `faltam ${brl(r.falta)}${r.mensal ? ' · guarde ' + brl(r.mensal) + '/mês' : ''}${x.prazo ? ' · até ' + fmtData(x.prazo) : ''}`;
+    return `<div class="fr-meta"><div class="l"><b>${esc(x.nome)}</b><span class="mono">${brl(ac)} <em>de ${brl(obj)}</em></span></div><div class="bar"><i style="width:${pct}%;background:${pct >= 100 ? 'var(--done)' : 'var(--accent)'}"></i></div><small>${Math.round(pct)}% · ${sub}</small></div>`;
+  }).join('');
+}
+async function renderFinResumo(){
+  const hoje = hojeISO(), fimMes = isoLocal(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
+  const d60 = isoLocal(new Date(Date.now() - 60 * 864e5));
+  const [lt, ga, mt] = await Promise.all([
+    sb.from('lancamentos').select('id,tipo,valor,pago,data,descricao,categoria'),
+    sb.from('gastos_agendados').select('*'),
+    sb.from('metas').select('*')
+  ]);
+  const L = lt.data || [], s = f => L.filter(f).reduce((a, l) => a + Number(l.valor), 0);
+  const conta = s(l => l.tipo === 'entrada' && l.pago !== false) - s(l => l.tipo === 'saida' && l.pago !== false);
+  $('#fConta').textContent = brl(conta); $('#fConta').className = 'mono ' + (conta >= 0 ? 'pos' : 'neg');
+  // O que pagar: saídas não pagas + gastos agendados até o fim do mês
+  const itens = L.filter(l => l.tipo === 'saida' && l.pago === false).map(l => ({ tipo:'lanc', id:l.id, nome:l.descricao, valor:Number(l.valor), dt:l.data }));
+  (ga.data || []).forEach(g => ocorrencias(g, d60, fimMes).forEach(dt => itens.push({ tipo:'ga', nome:g.descricao || g.nome || 'Gasto agendado', valor:Number(g.valor), dt })));
+  itens.sort((a, b) => a.dt.localeCompare(b.dt));
+  const totP = itens.reduce((a, x) => a + x.valor, 0), atr = itens.filter(x => x.dt < hoje);
+  $('#fPend').textContent = brl(totP); $('#fPend').className = 'mono ' + (atr.length ? 'neg' : '');
+  $('#fPendSub').textContent = itens.length ? `${itens.length} conta${itens.length === 1 ? '' : 's'} até o fim do mês${atr.length ? ' · ' + atr.length + ' atrasada' + (atr.length === 1 ? '' : 's') : ''}` : 'nada pendente';
+  $('#fPagar').innerHTML = itens.length ? `<div class="fr-tot"><span>Total até ${fmtData(fimMes)}</span><b class="mono">${brl(totP)}</b></div>` + itens.slice(0, 8).map(x => `<div class="fr-it" ${x.tipo === 'lanc' ? `data-lanc-pend="${x.id}"` : 'data-fvir="agenda"'}><span class="fr-dt ${x.dt < hoje ? 'neg' : ''}">${fmtData(x.dt)}</span><span class="grow">${esc(x.nome)}<small>${x.dt < hoje ? 'atrasada' : x.tipo === 'ga' ? 'agendado' : 'lançamento a pagar'}</small></span><b class="mono">${brl(x.valor)}</b></div>`).join('')
+    + (itens.length > 8 ? `<div class="meta" style="padding-top:8px">e mais ${itens.length - 8}</div>` : '')
+    : '<div class="hempty">Nada para pagar até o fim do mês.</div>';
+  // O que guardar: agendados do mês + ritmo das metas
+  const gaMes = itens.filter(x => x.tipo === 'ga').reduce((a, x) => a + x.valor, 0);
+  const M = mt.data || [], metasMes = M.reduce((a, x) => a + ritmoMeta(x, hoje).mensal, 0);
+  $('#fGuard').textContent = brl(gaMes + metasMes);
+  $('#fGuardSub').textContent = 'gastos agendados + metas';
+  const comRitmo = M.filter(x => ritmoMeta(x, hoje).mensal > 0);
+  $('#fGuardar').innerHTML = `<div class="fr-it" data-fvir="agenda"><span class="grow">Gastos agendados<small>para cobrir o que vence até o fim do mês</small></span><b class="mono">${brl(gaMes)}</b></div>`
+    + comRitmo.map(x => `<div class="fr-it" data-fvir="metas"><span class="grow">${esc(x.nome)}<small>meta até ${fmtData(x.prazo)}</small></span><b class="mono">${brl(ritmoMeta(x, hoje).mensal)}</b></div>`).join('')
+    + (M.length && !comRitmo.length ? '<div class="meta" style="padding:8px 0">Suas metas não têm prazo, então não dá para calcular quanto guardar por mês.</div>' : '')
+    + `<div class="fr-tot fim"><span>Total por mês</span><b class="mono">${brl(gaMes + metasMes)}</b></div>`;
+  $('#fMetas').innerHTML = metasHTML(M, hoje, 8);
 }
 function renderFin(){
   const soma = f => F.lista.filter(f).reduce((a, l) => a + Number(l.valor), 0);
   const ent = soma(l => l.tipo === 'entrada'), sai = soma(l => l.tipo === 'saida');
   $('#fEnt').textContent = brl(ent); $('#fSai').textContent = brl(sai);
   const sd = $('#fSaldo'); sd.textContent = brl(ent - sai); sd.className = 'mono ' + (ent - sai >= 0 ? 'pos' : 'neg');
-  $('#fPend').textContent = brl(soma(l => l.tipo === 'saida' && !l.pago));
+  $('#fSaldoSub').textContent = `entrou ${brl(ent)} · saiu ${brl(sai)}`;
+  { const pc = {}; F.lista.filter(l => l.tipo === 'saida').forEach(l => pc[l.categoria || 'outros'] = (pc[l.categoria || 'outros'] || 0) + Number(l.valor)); $('#fRosca').innerHTML = roscaHTML(pc, sai); $('#fRoscaMes').textContent = $('#fMes').textContent; }
   $('#fLista').innerHTML = F.lista.length ? F.lista.map(l => `<div class="lanc" data-lanc="${l.id}">
       <span class="dia">${fmtData(l.data)}</span>
       <div><div class="desc">${esc(l.descricao)}</div><div class="cat">${esc(CATS[l.tipo][l.categoria] || 'Outros')}</div></div>
@@ -2660,6 +2758,10 @@ $('#fCats').addEventListener('click', e => {
     } });
 });
 $('#fNovaSai').onclick = () => abrirLanc(null, 'saida');
+$('#fvGeral').addEventListener('click', async e => {
+  const v = e.target.closest('[data-fvir]'); if (v) return document.querySelector(`[data-fv="${v.dataset.fvir}"]`)?.click();
+  const l = e.target.closest('[data-lanc-pend]'); if (l) { const { data } = await sb.from('lancamentos').select('*').eq('id', l.dataset.lancPend).maybeSingle(); if (data) abrirLanc(data); }
+});
 $('#fLista').addEventListener('click', e => { const r = e.target.closest('[data-lanc]'); if (r) abrirLanc(F.lista.find(l => l.id === r.dataset.lanc)); });
 
 function abrirLanc(l, tipo){
@@ -3827,6 +3929,10 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'5.4', data:'03/12/2026', titulo:'Visão geral das finanças', itens:[
+    'A Visão geral de Finanças agora mostra o saldo em conta, um gráfico dos gastos por categoria, o que você tem que pagar até o fim do mês (incluindo os gastos agendados e o que está atrasado) e quanto guardar por mês para os gastos agendados e para cada meta.',
+    'Também tem um resumo das metas com o progresso de cada uma, e esse mesmo resumo aparece na parte de Finanças do Início.',
+  ]},
   { versao:'5.3', data:'03/12/2026', titulo:'Quadro maior', itens:[
     'As colunas do quadro agora ocupam a altura da tela e os cartões das tarefas ficaram maiores, com o título mais legível.',
     'Tarefas em Concluído aparecem mais apagadas, para destacar o que ainda falta fazer.',
