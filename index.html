@@ -2666,7 +2666,7 @@ async function restaurarBackup(arquivo){
 
 // ===== Finanças (privadas de cada pessoa) =====
 const CATS = {
-  saida: { moradia:'Moradia', alimentacao:'Alimentação', transporte:'Transporte', saude:'Saúde', educacao:'Educação', lazer:'Lazer', contas:'Contas e serviços', compras:'Compras', revenda:'Compra para revenda', aporte:'Aporte em investimento', outros:'Outros' },
+  saida: { moradia:'Moradia', alimentacao:'Alimentação', transporte:'Transporte', carro:'Carro', saude:'Saúde', educacao:'Educação', lazer:'Lazer', contas:'Contas e serviços', compras:'Compras', revenda:'Compra para revenda', aporte:'Aporte em investimento', outros:'Outros' },
   entrada: { salario:'Salário', renda_extra:'Renda extra', freelance:'Freelance', clientes:'Serviço para cliente', revenda:'Revenda de produtos', rendimentos:'Rendimentos', vendas:'Vendas', outros:'Outros' }
 };
 const TIPOS_INV = { renda_fixa:'Renda fixa', tesouro:'Tesouro Direto', acoes:'Ações', fiis:'Fundos imobiliários', cripto:'Cripto', poupanca:'Poupança', outros:'Outros' };
@@ -3972,6 +3972,9 @@ $('#maisOv').addEventListener('click', e => {
 // ===== O que há de novo =====
 // A cada versão publicada, adicione uma entrada NO TOPO desta lista (texto curto, para quem usa o app).
 const NOVIDADES = [
+  { versao:'5.6', data:'03/12/2026', titulo:'Categoria Carro', itens:[
+    'Nova categoria Carro para gastos agendados, saídas e orçamentos.',
+  ]},
   { versao:'5.5', data:'03/12/2026', titulo:'Filtros de vagas organizados', itens:[
     'Em Vagas, os botões Horários, Excluir vagas e Adicionar vaga ficaram no topo, ao lado de Empregos e Concursos.',
     'Os filtros agora ficam num bloco só: status, busca e site na primeira linha, os setores numa linha própria e os filtros Estágio, Jovem aprendiz e Com contato em outra.',
